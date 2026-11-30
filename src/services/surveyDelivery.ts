@@ -10,7 +10,7 @@ import { boardSignature, describe, renderBoard, type Week, type Shift } from './
 const state=()=>mongoose.connection.db!.collection<any>('staff_operations_state')
 const dayAt=(at:Date)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(at)
 export const nativePollsEnabled=()=>process.env.STAFF_INGEST_ENABLED==='1'
-const url=(s:Shift)=>'https://panel.tscomunity.es/encuestas?fecha='+s.localDay
+const url=(s:Shift)=>'https://panel.tscommunity.es/encuestas?fecha='+s.localDay
 const token=(key:string)=>createHash('sha256').update(key).digest('hex').slice(0,24)
 const row=new ActionRowBuilder<ButtonBuilder>().addComponents(
   new ButtonBuilder().setCustomId('staff-survey:mine').setLabel('Mis encuestas').setStyle(ButtonStyle.Primary),

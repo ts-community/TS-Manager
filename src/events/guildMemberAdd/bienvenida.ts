@@ -8,7 +8,7 @@ import logger from '../../utils/logger'
 const WELCOME_CHANNEL_ID = staffChannels.general
 
 // Enlace del título del embed
-const WELCOME_URL = 'https://niveles.tscomunity.es/easteregg?guild=1093864130030612521'
+const WELCOME_URL = 'https://niveles.tscommunity.es/easteregg?guild=1093864130030612521'
 
 // Bienvenida al entrar al servidor (sustituye a Carl-bot)
 export default {
