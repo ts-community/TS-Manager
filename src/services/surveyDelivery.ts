@@ -10,7 +10,7 @@ import { boardSignature, describe, renderBoard, type Week, type Shift } from './
 const state=()=>mongoose.connection.db!.collection<any>('staff_operations_state')
 const dayAt=(at:Date)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(at)
 export const nativePollsEnabled=()=>process.env.STAFF_INGEST_ENABLED==='1'
-const url=(s:Shift)=>'https://panel.tscomunity.es/encuestas?fecha='+s.localDay
+const url=(s:Shift)=>'https://panel.tscommunity.es/encuestas?fecha='+s.localDay
 const token=(key:string)=>createHash('sha256').update(key).digest('hex').slice(0,24)
 const row=new ActionRowBuilder<ButtonBuilder>().addComponents(
   new ButtonBuilder().setCustomId('staff-survey:mine').setLabel('Mis encuestas').setStyle(ButtonStyle.Primary),
@@ -67,7 +67,8 @@ async function poster(guild:Guild,w:Week) {
     const old=await existing(target,record,marker)
     let png:Buffer|undefined
     try{png=await renderBoard(w)}catch{}
-    const content='**'+marker+'**\n'+w.items.map(s=>describe(w,s).slice(0,230)).join('\n')
+    // Solo la imagen; el texto queda como respaldo si no se pudo generar.
+    const content=png?'':'**'+marker+'**\n'+w.items.map(s=>describe(w,s).slice(0,230)).join('\n')
     const files=png?[new AttachmentBuilder(png,{name:'agenda.png',description:'Reparto de lunes a domingo. Ver semana muestra los nombres completos y el estado de cada día.'})]:[]
     const body={content,components:[row],allowedMentions:{parse:[] as never[]},files}
     const message=old?await old.edit({...body,attachments:[]}):await target.send({...body,nonce:token(key),enforceNonce:true})
