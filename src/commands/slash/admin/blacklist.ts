@@ -18,8 +18,7 @@ import {
   formatExpiry,
   isEntryActive
 } from '@/services/blacklist'
-import { removeUserFromTournamentSystem } from '@/services/tournament'
-import { scheduleTournamentPanelSync } from '@/services/tournamentPanel'
+import { removeUserFromTournamentSystem, scheduleTournamentPanelSync } from '@/services/tournament'
 
 const CATEGORY_NAMES: Record<BlacklistType, string> = {
   tournaments: 'Torneos',

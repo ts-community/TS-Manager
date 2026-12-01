@@ -1,5 +1,5 @@
-import { nativePollsEnabled } from '../../services/surveyDelivery'
-import { staffApi } from '../../services/staffApi'
+import { nativePollsEnabled } from '../../services/surveys'
+import { staffApi } from '../../services/staff'
 import { staffChannels } from '../../config/staffChannels'
 import type { Client, Message } from 'discord.js'
 import type { Event } from '../../types/events'

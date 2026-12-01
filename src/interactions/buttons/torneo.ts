@@ -19,10 +19,10 @@ import {
   getActiveTournament,
   registerSoloPlayer,
   registerTeam,
-  unregisterSoloPlayer
+  unregisterSoloPlayer,
+  buildTeamView,
+  scheduleTournamentPanelSync
 } from '../../services/tournament'
-import { buildTeamView } from '../../services/tournament'
-import { scheduleTournamentPanelSync } from '../../services/tournamentPanel'
 
 function createTeamRow() {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -92,8 +92,6 @@ async function buildMemberSelect(teamId: string, mode: 'remove' | 'role') {
 
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select)
 }
-
-
 
 export default {
   customId: 'torneo',

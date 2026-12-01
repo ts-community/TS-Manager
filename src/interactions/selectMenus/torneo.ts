@@ -9,8 +9,8 @@ import Team, { type TeamDocument } from '../../models/Team'
 import User, { type UserDocument } from '../../models/User'
 import { isBlacklisted } from '../../services/blacklist'
 import { addTeamMember, changeMemberRole, removeTeamMember } from '../../services/team'
-import { buildTeamView } from '../../services/tournament'
-import { scheduleTournamentPanelSync } from '../../services/tournamentPanel'
+import { buildTeamView, scheduleTournamentPanelSync } from '../../services/tournament'
+
 import logger from '../../utils/logger'
 
 function isValidId(value: string | undefined): value is string {

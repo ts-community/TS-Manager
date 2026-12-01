@@ -4,8 +4,7 @@ import {randomUUID} from 'node:crypto'
 import mongoose from 'mongoose'
 import {staffChannels as ch} from '../src/config/staffChannels'
 Object.assign(process.env,{TOKEN:'fixture',MONGO_URL:'mongodb://127.0.0.1:37191',GUILD_ID:ch.guild,PREFIX:'!',STAFF_INGEST_ENABLED:'1',STAFF_DISBOARD_APP_ID:'12345'})
-const {parseAbsence}=await import('../src/services/staffAbsences')
-const {captureSignal,retireSource}=await import('../src/services/staffSignals')
+const {parseAbsence,captureSignal,retireSource}=await import('../src/services/staff')
 const {getBumpService,isBumpMessage,handlePossibleBump}=await import('../src/services/bumps')
 test('partes con Markdown, días imposibles, años ambiguos y rangos invertidos',()=>{
   assert.equal(parseAbsence('__PARTE DE INACTIVIDAD__\n- __**Duración:**__ 17/11/2026- 27/11/2026\n- __**Motivo:**__ Exámenes')?.end,'2026-11-27')

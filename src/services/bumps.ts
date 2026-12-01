@@ -1,14 +1,42 @@
-import { verifiedBump } from './bumpCredit'
-import { staffChannels } from '../config/staffChannels'
-import { recordContribution } from './staffTracking'
-import {
-  EmbedBuilder,
-  type Client,
-  type Message
-} from 'discord.js'
-import Bump, { type BumpService } from '../models/Bump'
-import { guildId as defaultGuildId } from '../config/env'
+import Bump from '../models/Bump'
 import logger from '../utils/logger'
+import { UserFlags, type Message, EmbedBuilder, type Client } from 'discord.js'
+import type { BumpService } from '../models/Bump'
+import { staffChannels as channels, BUMP_COVERAGE_START } from '../config/staffChannels'
+import { recordContribution } from './staff'
+import { guildId as defaultGuildId } from '../config/env'
+
+// Validación del proveedor
+
+export { BUMP_COVERAGE_START }
+
+export function providerMatches(message: Message, service: BumpService) {
+  const author=message.author
+  if(!author.bot || (message.applicationId && message.applicationId!==author.id))return false
+  const configured=service==='disboard'?process.env.STAFF_DISBOARD_APP_ID:process.env.STAFF_DISCADIA_APP_ID
+  if(configured)return author.id===configured
+  // Los roles de integración administrados por Discord están enlazados al ID del bot.
+  const role=message.guild?.roles.cache.find(r=>r.managed && r.tags?.botId===author.id)
+  const handle=author.username.toLowerCase(),official=service==='disboard'?['disboard','disboard.org']:['discadia']
+  return !!role && !!author.flags?.has(UserFlags.VerifiedBot) && official.includes(handle) && official.includes(role.name.toLowerCase())
+}
+
+export function eligibleBump(message:Message,service:BumpService) {
+  return message.guildId===channels.guild && message.channelId===channels.bumps &&
+    message.createdTimestamp>=Date.parse(BUMP_COVERAGE_START) && providerMatches(message,service)
+}
+
+/** Discord puede entregar el autor sin flags o aún sin el rol de integración en caché. */
+export async function verifiedBump(message:Message,service:BumpService){
+  if(eligibleBump(message,service))return true
+  if(!message.guild || message.guildId!==channels.guild || message.channelId!==channels.bumps ||
+    message.createdTimestamp<Date.parse(BUMP_COVERAGE_START) || !message.author.bot)return false
+  if(service==='disboard'?process.env.STAFF_DISBOARD_APP_ID:process.env.STAFF_DISCADIA_APP_ID)return false
+  await Promise.all([message.author.fetch(true),message.guild.roles.fetch()]).catch(()=>null)
+  return eligibleBump(message,service)
+}
+
+// Registro y recordatorios
 
 export const BUMP_SERVICES: Record<BumpService, { label: string, cooldownMs: number }> = {
   disboard: { label: 'Disboard', cooldownMs: 2 * 60 * 60 * 1000 },
@@ -159,7 +187,7 @@ export async function registerBump(message: Message, service: BumpService, bumpe
   const nextBumpUnix = Math.floor((bumpTime + cooldownMs) / 1000)
 
   const thanks=await message.channel.send({
-    ...(message.guildId===staffChannels.guild ? {nonce:message.id,enforceNonce:true,reply:{messageReference:message.id,failIfNotExists:false}} : {}),
+    ...(message.guildId===channels.guild ? {nonce:message.id,enforceNonce:true,reply:{messageReference:message.id,failIfNotExists:false}} : {}),
     content: `¡Gracias por bumpear el servidor, <@${bumperId}>, se te recordara de nuevo <t:${nextBumpUnix}:R>!`,
     allowedMentions: { users: [bumperId], repliedUser:false }
   })

@@ -1,7 +1,7 @@
-import { persistAssociation } from '../../services/associationOperations'
+import { persistAssociation, schedulePanelsSync, buildEditorPayload } from '../../services/asociaciones'
 import type { UserSelectMenuInteraction } from 'discord.js'
 import Asociacion from '../../models/Asociacion'
-import { schedulePanelsSync, buildEditorPayload } from '../../services/asociaciones'
+
 import { staffRank } from '../../services/permissions'
 
 // CustomId: asoc-edit-usuario:{campo}:{asociacionId} — campo: representante | staff-encargado

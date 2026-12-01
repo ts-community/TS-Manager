@@ -1,6 +1,7 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, type ColorResolvable } from 'discord.js'
+import { SlashCommandBuilder, EmbedBuilder, type ColorResolvable } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
 import Guild from '../../../models/Guild'
+import { setGuildConfigCache } from '../../../services/guild'
 
 export default {
   data: new SlashCommandBuilder()
@@ -65,6 +66,7 @@ export default {
 
       config.staffRoleIds.push(role.id)
       await config.save()
+      setGuildConfigCache(config)
 
       return replyEmbed('Green', `${role} añadido al staff.`)
     }
@@ -78,6 +80,7 @@ export default {
 
       config.staffRoleIds = config.staffRoleIds.filter(id => id !== role.id)
       await config.save()
+      setGuildConfigCache(config)
 
       return replyEmbed('Red', `${role} eliminado del staff.`)
     }

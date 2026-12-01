@@ -1,2 +1,2 @@
-import {surveysInteraction} from '../../services/surveyInteractions'
+import {surveysInteraction} from '../../services/surveys'
 export default {execute:surveysInteraction}

@@ -1,6 +1,6 @@
 import {SlashCommandBuilder,MessageFlags} from 'discord.js'
 import type {SlashCommand} from '../../../types/commands'
-import {staffApi} from '../../../services/staffApi'
+import {staffApi} from '../../../services/staff'
 export default {data:new SlashCommandBuilder().setName('agenda').setDescription('Staff · consulta tus próximos plazos y tareas en privado'),
   async execute(i){await i.deferReply({flags:MessageFlags.Ephemeral})
     const {agenda}=await staffApi<{agenda:{title:string;due:string;href:string}[]}>(i.user.id,'home')

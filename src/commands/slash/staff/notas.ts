@@ -1,7 +1,7 @@
 import {SlashCommandBuilder,ModalBuilder,TextInputBuilder,TextInputStyle,ActionRowBuilder,MessageFlags} from 'discord.js'
 import type {SlashCommand} from '../../../types/commands'
 import {staffRank} from '../../../services/permissions'
-import {readNotes} from '../../../services/staffNotes'
+import {readNotes} from '../../../services/staff'
 export default {data:new SlashCommandBuilder().setName('notas').setDescription('Observaciones compartidas del equipo')
   .addSubcommand(s=>s.setName('añadir').setDescription('Instructor · escribir una observación compartida').addUserOption(o=>o.setName('miembro').setDescription('Miembro del equipo').setRequired(true)))
   .addSubcommand(s=>s.setName('ver').setDescription('Staff · consultar el historial de un miembro').addUserOption(o=>o.setName('miembro').setDescription('Sin miembro se muestran tus notas'))),

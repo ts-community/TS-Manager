@@ -1,7 +1,12 @@
-import { persistAssociation } from '../../services/associationOperations'
+import {
+  persistAssociation,
+  capitalizeName,
+  schedulePanelsSync,
+  buildEditorPayload
+} from '../../services/asociaciones'
 import type { ModalSubmitInteraction } from 'discord.js'
 import Asociacion from '../../models/Asociacion'
-import { capitalizeName, schedulePanelsSync, buildEditorPayload } from '../../services/asociaciones'
+
 import { staffRank } from '../../services/permissions'
 
 // CustomId: asoc-modal-nombre:{asociacionId}

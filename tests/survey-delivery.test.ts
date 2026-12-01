@@ -5,7 +5,10 @@ import mongoose from 'mongoose'
 import {Collection,ChannelType} from 'discord.js'
 import {staffChannels as ch} from '../src/config/staffChannels'
 import {writeFile,mkdir} from 'node:fs/promises'
-import {renderBoard,describe,type Week} from '../src/services/surveyBoard'
+import type {Week} from '../src/services/surveys'
+
+Object.assign(process.env,{TOKEN:'fixture',MONGO_URL:'mongodb://127.0.0.1:37191',GUILD_ID:ch.guild,PREFIX:'!',INTERNAL_API_KEY:'fixture'})
+const {renderBoard,describe}=await import('../src/services/surveys')
 
 const weekday='2026-11-24'
 const days=['2026-11-23',weekday,'2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-29']
@@ -27,7 +30,7 @@ test('reinicio entre envío y acuse, historial no disponible y publicación ante
   await mongoose.connect(address,{dbName})
   t.after(async()=>{if(mongoose.connection.name===dbName)await mongoose.connection.dropDatabase();await mongoose.disconnect()})
   Object.assign(process.env,{TOKEN:'fixture',MONGO_URL:address,GUILD_ID:ch.guild,PREFIX:'!',INTERNAL_API_KEY:'fixture'})
-  const {deliver,checkDueSurveys}=await import('../src/services/surveyDelivery')
+  const {deliver,checkDueSurveys}=await import('../src/services/surveys')
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date())
   const shift={...week.items[1],localDay:today}
   t.mock.method(globalThis,'fetch',async()=>Response.json({items:[shift]}))

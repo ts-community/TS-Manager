@@ -11,7 +11,7 @@ test('edición de documento histórico, repetición, conflicto y pérdida de ran
   await mongoose.connect(uri,{dbName})
   t.after(async()=>{if(mongoose.connection.name===dbName)await mongoose.connection.dropDatabase();await mongoose.disconnect()})
   const {default:Asociacion}=await import('../src/models/Asociacion')
-  const {editAssociation}=await import('../src/services/associationOperations')
+  const {editAssociation}=await import('../src/services/asociaciones')
   assert.equal(Asociacion.collection.name,'asociacions')
   const floor='1202685031219200040',actor='111111111',channel='222222222'
   await mongoose.connection.db!.collection('guilds').insertOne({guildId:staffChannels.guild,staffRoleIds:[floor]})

@@ -1,4 +1,11 @@
-import { persistAssociation } from '../../services/associationOperations'
+import {
+  persistAssociation,
+  EMOJI,
+  schedulePanelsSync,
+  buildEditorPayload,
+  buildMessageCard,
+  capitalizeName
+} from '../../services/asociaciones'
 import {
   ActionRowBuilder,
   ChannelSelectMenuBuilder,
@@ -10,7 +17,7 @@ import {
   type StringSelectMenuInteraction
 } from 'discord.js'
 import Asociacion from '../../models/Asociacion'
-import { EMOJI, schedulePanelsSync, buildEditorPayload, buildMessageCard, capitalizeName } from '../../services/asociaciones'
+
 import { staffRank } from '../../services/permissions'
 
 // Editor de campos de una asociación (solo staff). CustomId: asoc-edit-campo:{asociacionId}

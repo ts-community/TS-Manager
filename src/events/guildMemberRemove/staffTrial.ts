@@ -1,5 +1,5 @@
 import type { Event } from '../../types/events'
-import { updateTrial } from '../../services/staffTracking'
+import { updateTrial } from '../../services/staff'
 
 export default {
   async execute(member) {

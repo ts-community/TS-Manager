@@ -4,7 +4,7 @@ import mongoose from 'mongoose'
 import {readFile,writeFile} from 'node:fs/promises'
 import {token,mongoURL} from '../dist/config/env.js'
 import {staffChannels as ch} from '../dist/config/staffChannels.js'
-import {verifiedBump,BUMP_COVERAGE_START} from '../dist/services/bumpCredit.js'
+import {verifiedBump,BUMP_COVERAGE_START} from '../dist/services/bumps.js'
 import {getBumpService,isBumpMessage,getBumperId} from '../dist/services/bumps.js'
 
 const args=process.argv.slice(2),apply=args.includes('--apply')

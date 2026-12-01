@@ -1,2 +1,2 @@
-import {correctAbsence} from '../../services/staffAbsences'
+import {correctAbsence} from '../../services/staff'
 export default {execute:correctAbsence}

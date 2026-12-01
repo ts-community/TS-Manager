@@ -1,6 +1,6 @@
 import type { Client, Message } from 'discord.js'
 import type { Event } from '../../types/events'
-import { applyTicketClaim, parseClaimMessage } from '../../services/ticketClaims'
+import { applyTicketClaim, parseClaimMessage } from '../../services/tickets'
 import logger from '../../utils/logger'
 
 // Cuando Guild Manager avisa de que alguien reclama o libera un ticket, ajusta quién puede escribir

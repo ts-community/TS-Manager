@@ -1,3 +1,6 @@
+// Corte acordado con el propietario, Europe/Madrid 21/11/2026 11:36:18.
+export const BUMP_COVERAGE_START = '2026-11-21T10:36:18.000Z'
+
 export const staffChannels = {
   guild: '1093864130030612521',
   agenda: { id: '1555329610558873660', parent: '1436773704980758548' },

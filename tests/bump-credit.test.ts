@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {eligibleBump,BUMP_COVERAGE_START} from '../src/services/bumpCredit'
 import {staffChannels as ch} from '../src/config/staffChannels'
+
+Object.assign(process.env,{TOKEN:'fixture',MONGO_URL:'mongodb://127.0.0.1:37191',GUILD_ID:ch.guild,PREFIX:'!'})
+const {eligibleBump,BUMP_COVERAGE_START}=await import('../src/services/bumps')
 test('solo la confirmación del proveedor en comandos a partir del corte inclusivo',()=>{
   process.env.STAFF_DISBOARD_APP_ID='12345'
   const at=Date.parse(BUMP_COVERAGE_START), event={guildId:ch.guild,channelId:ch.bumps,author:{id:'12345',bot:true,username:'DISBOARD'},applicationId:'12345',createdTimestamp:at}

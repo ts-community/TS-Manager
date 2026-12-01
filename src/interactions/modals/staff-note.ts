@@ -1,5 +1,5 @@
 import {MessageFlags,type ModalSubmitInteraction} from 'discord.js'
-import {staffApi} from '../../services/staffApi'
+import {staffApi} from '../../services/staff'
 export default {async execute(i:ModalSubmitInteraction){
   await i.deferReply({flags:MessageFlags.Ephemeral})
   const member=i.customId.split(':')[1]

@@ -1,7 +1,7 @@
 import {SlashCommandBuilder,type SlashCommandSubcommandBuilder} from 'discord.js'
 import type {SlashCommand} from '../../../types/commands'
-import {surveysInteraction} from '../../../services/surveyInteractions'
-import {weekdays} from '../../../services/surveyBoard'
+import { surveysInteraction, weekdays } from '../../../services/surveys'
+
 const day=(s:SlashCommandSubcommandBuilder)=>s.addIntegerOption(o=>o.setName('dia').setDescription('Día de la semana').setRequired(true).addChoices(...weekdays.map((name,i)=>({name,value:i+1}))))
 const scope=(s:SlashCommandSubcommandBuilder)=>day(s).addStringOption(o=>o.setName('alcance').setDescription('Alcance del cambio').setRequired(true).addChoices({name:'Solo esta semana',value:'week'},{name:'Cambiar reparto semanal',value:'template'}))
 export default {data:new SlashCommandBuilder().setName('encuestas').setDescription('Reparto semanal del equipo')

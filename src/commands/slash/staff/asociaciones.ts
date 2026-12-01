@@ -1,6 +1,23 @@
 import { staffRank } from '../../../services/permissions'
-import { persistAssociation } from '../../../services/associationOperations'
-import { recordContribution } from '../../../services/staffTracking'
+import {
+  persistAssociation,
+  buildAssociationDetailPayload,
+  buildAssociationsListPayload,
+  buildMessageCard,
+  buildRemoveConfirmPayload,
+  capitalizeName,
+  schedulePanelsSync,
+  sendAsociacionesLog,
+  ASOCIACIONES_CATEGORY_ID,
+  EMOJI,
+  addDays,
+  greenEmbed,
+  servidorFilter,
+  titleFromChannelName,
+  toChannelSlug,
+  unix
+} from '../../../services/asociaciones'
+import { recordContribution } from '../../../services/staff'
 import {
   ActionRowBuilder,
   ChannelType,
@@ -13,25 +30,6 @@ import {
 } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
 import Asociacion from '../../../models/Asociacion'
-import {
-  buildAssociationDetailPayload,
-  buildAssociationsListPayload,
-  buildMessageCard,
-  buildRemoveConfirmPayload,
-  capitalizeName,
-  schedulePanelsSync,
-  sendAsociacionesLog
-} from '../../../services/asociaciones'
-import {
-  ASOCIACIONES_CATEGORY_ID,
-  EMOJI,
-  addDays,
-  greenEmbed,
-  servidorFilter,
-  titleFromChannelName,
-  toChannelSlug,
-  unix
-} from '../../../services/asociaciones'
 
 const STAFF_MENU_ID = 'asoc-select-staff'
 const ASOCIACION_MENU_ID = 'asoc-select-asociacion'

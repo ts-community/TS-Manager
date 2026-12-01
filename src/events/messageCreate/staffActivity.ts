@@ -1,5 +1,5 @@
 import type { Event } from '../../types/events'
-import { countStaffMessage } from '../../services/staffTracking'
+import { countStaffMessage } from '../../services/staff'
 
 export default {
   async execute(message) {

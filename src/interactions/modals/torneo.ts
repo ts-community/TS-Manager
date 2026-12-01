@@ -2,8 +2,7 @@ import type { ModalHandler } from '../../types/interactions'
 import User from '../../models/User'
 import { isBlacklisted } from '../../services/blacklist'
 import { addTeamMember, createTeam, deleteTeam, getUserTeam, renameTeam } from '../../services/team'
-import { buildTeamView } from '../../services/tournament'
-import { scheduleTournamentPanelSync } from '../../services/tournamentPanel'
+import { buildTeamView, scheduleTournamentPanelSync } from '../../services/tournament'
 
 export default {
   customId: 'torneo',

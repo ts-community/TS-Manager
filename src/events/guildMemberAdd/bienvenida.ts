@@ -1,4 +1,4 @@
-import { joinObserved } from '../../services/staffSignals'
+import { joinObserved } from '../../services/staff'
 import { staffChannels } from '../../config/staffChannels'
 import { EmbedBuilder, type Client, type GuildMember } from 'discord.js'
 import type { Event } from '../../types/events'

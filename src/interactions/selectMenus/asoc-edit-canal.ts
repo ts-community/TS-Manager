@@ -1,8 +1,12 @@
-import { persistAssociation } from '../../services/associationOperations'
+import {
+  persistAssociation,
+  addDays,
+  schedulePanelsSync,
+  buildEditorPayload
+} from '../../services/asociaciones'
 import { ChannelType, TextChannel, type ChannelSelectMenuInteraction } from 'discord.js'
 import Asociacion from '../../models/Asociacion'
-import { addDays } from '../../services/asociaciones'
-import { schedulePanelsSync, buildEditorPayload } from '../../services/asociaciones'
+
 import { staffRank } from '../../services/permissions'
 
 // Cambiar canal de la asociación — CustomId: asoc-edit-canal:{asociacionId}

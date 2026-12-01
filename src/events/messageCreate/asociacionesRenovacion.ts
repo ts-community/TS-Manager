@@ -1,4 +1,4 @@
-import { renewal } from '../../services/staffSignals'
+import { renewal } from '../../services/staff'
 import type { Client, Message } from 'discord.js'
 import type { Event } from '../../types/events'
 import Asociacion from '../../models/Asociacion'

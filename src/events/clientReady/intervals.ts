@@ -1,5 +1,9 @@
-import { startAssociationHttp } from '../../services/associationHttp'
-import { checkDueSurveys, syncSurveys, invalidateSurveyHistory } from '../../services/surveyDelivery'
+import {
+  startAssociationHttp,
+  checkDueAsociaciones,
+  checkRepresentantesAusentes
+} from '../../services/asociaciones'
+import { checkDueSurveys, syncSurveys, invalidateSurveyHistory } from '../../services/surveys'
 import type { Event } from '#types/events'
 
 import { runInterval } from '../../utils/interval'
@@ -14,10 +18,7 @@ import {
 import { runChannelPurges } from '../../services/purge'
 import { checkBumpReminders } from '../../services/bumps'
 import { scanNextTagMember } from '../../services/tagRole'
-import {
-  checkDueAsociaciones,
-  checkRepresentantesAusentes
-} from '../../services/asociaciones'
+
 import { scheduleReverify } from '../../services/verification'
 
 const SECOND = 1000

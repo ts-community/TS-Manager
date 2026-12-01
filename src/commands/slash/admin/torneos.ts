@@ -15,14 +15,13 @@ import {
   getActiveTournament,
   getTournaments,
   syncTournamentEvent,
-  updateTournament
-} from '@/services/tournament'
-import {
+  updateTournament,
   configureTournamentPanel,
   scheduleTournamentPanelSync,
   syncInscriptionPanel,
   syncTournamentPanel
-} from '@/services/tournamentPanel'
+} from '@/services/tournament'
+
 import logger from '@/utils/logger'
 import {
   formatSpainDate,
