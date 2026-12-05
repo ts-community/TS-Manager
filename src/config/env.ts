@@ -19,3 +19,5 @@ export const brawlStarsMessageId = process.env.BRAWL_STARS_MESSAGE_ID || ''
 export const brawlStarsApiToken = process.env.BRAWL_STARS_API_TOKEN || ''
 export const tsApiUrl = process.env.TS_API_URL || 'http://localhost:4322'
 export const internalApiKey = process.env.INTERNAL_API_KEY || ''
+const riskRoleMinMembers = Number(process.env.BUSCAR_EQUIPO_RISK_ROLE_MIN_MEMBERS)
+export const buscarEquipoRiskRoleMinMembers = Number.isFinite(riskRoleMinMembers) && riskRoleMinMembers > 0 ? riskRoleMinMembers : 50

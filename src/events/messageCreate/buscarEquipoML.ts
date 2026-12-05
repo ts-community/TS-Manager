@@ -4,6 +4,7 @@ import {
   BUSCAR_EQUIPO_CHANNEL_ID,
   BUSCAR_EQUIPO_ROLE_ID,
   enforceManualSearchCooldown,
+  enforceRiskRolePings,
   isSearchOnCooldown,
   registerSearch
 } from '../../services/buscarEquipo'
@@ -94,6 +95,9 @@ export default {
 
     // Cualquier mensaje humano mantiene viva la búsqueda en curso.
     if (sessionOpen) lastActivityAt = now
+
+    // Pings a roles masivos con acceso al canal: aviso, borrado y aislamiento.
+    if (!(await enforceRiskRolePings(message, now))) return
 
     if (message.mentions.roles.has(BUSCAR_EQUIPO_ROLE_ID)) {
       if (!(await enforceManualSearchCooldown(message, now))) return

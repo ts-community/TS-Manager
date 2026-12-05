@@ -172,7 +172,7 @@ export default {
 
     const rank=await staffRank(interaction), manage=rank.instructor
     if(!rank.staff || sub!=='mostrar' && !manage) return interaction.reply({content:'Permiso insuficiente en TS.',ephemeral:true})
-    await interaction.deferReply({ephemeral:true})
+    await interaction.deferReply()
 
     const reply = async (content: string) => {
       await interaction.editReply({ content })
