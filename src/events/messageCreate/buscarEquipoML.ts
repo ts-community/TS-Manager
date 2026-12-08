@@ -3,13 +3,14 @@ import type { Event } from '../../types/events'
 import {
   BUSCAR_EQUIPO_CHANNEL_ID,
   BUSCAR_EQUIPO_ROLE_ID,
+  enforceBuscarEquipoRoleOutsideChannel,
   enforceManualSearchCooldown,
-  enforceRiskRolePings,
   isSearchOnCooldown,
   registerSearch
 } from '../../services/buscarEquipo'
 import { prefix } from '../../config/env'
 import { mlTeamSearch } from '../../ml/index'
+import { claimCallNotice, wantsCall } from '../../services/callNotice'
 
 const SESSION_IDLE_MS = 10 * 60 * 1000
 const SESSION_MAX_MS = 30 * 60 * 1000
@@ -81,23 +82,35 @@ async function maybeRedirect(message: Message<true>): Promise<void> {
   }).catch(() => null)
 }
 
+/** Aviso (una única vez por usuario) de que pueden jugar en llamada en los canales de voz. */
+async function sendCallNotice(message: Message<true>): Promise<void> {
+  const text = await claimCallNotice(message.author.id)
+  if (!text) return
+
+  await message.reply({
+    content: text,
+    allowedMentions: { parse: [] }
+  }).catch(() => null)
+}
+
 export default {
   async execute(message: Message, client: Client): Promise<void> {
     if (message.author.bot || !message.inGuild()) return
+
+    const now = Date.now()
+
+    // Usar el ping de buscar equipo fuera de su canal: aviso, borrado y aislamiento.
+    if (!(await enforceBuscarEquipoRoleOutsideChannel(message, now))) return
 
     if (message.channelId !== BUSCAR_EQUIPO_CHANNEL_ID) {
       await maybeRedirect(message)
       return
     }
 
-    const now = Date.now()
     const sessionOpen = isSessionOpen(now)
 
     // Cualquier mensaje humano mantiene viva la búsqueda en curso.
     if (sessionOpen) lastActivityAt = now
-
-    // Pings a roles masivos con acceso al canal: aviso, borrado y aislamiento.
-    if (!(await enforceRiskRolePings(message, now))) return
 
     if (message.mentions.roles.has(BUSCAR_EQUIPO_ROLE_ID)) {
       if (!(await enforceManualSearchCooldown(message, now))) return
@@ -105,15 +118,23 @@ export default {
       return
     }
 
-    if (sessionOpen) return
-
     const content = message.content.trim()
-    if (!content || content.length > MAX_TEXT_LENGTH) return
+    const usable = content.length > 0 && content.length <= MAX_TEXT_LENGTH
+    const callWanted = usable && wantsCall(content)
 
-    const { decision } = mlTeamSearch.predict(content)
-    if (decision !== 'looking') return
+    if (sessionOpen) {
+      if (callWanted) await sendCallNotice(message)
+      return
+    }
 
-    if (isSearchOnCooldown(message.author.id, now)) return
+    const looking = usable && mlTeamSearch.predict(content).decision === 'looking'
+    const canSearch = looking && !isSearchOnCooldown(message.author.id, now)
+
+    if (!canSearch) {
+      // No se publica búsqueda: solo el aviso de llamada si corresponde.
+      if (callWanted) await sendCallNotice(message)
+      return
+    }
 
     registerSearch(message.author.id, now)
 
@@ -125,5 +146,8 @@ export default {
         roles: [BUSCAR_EQUIPO_ROLE_ID]
       }
     }).catch(() => null)
+
+    // Aviso aparte (respondiendo al mensaje del usuario y sin ping al rol).
+    if (callWanted) await sendCallNotice(message)
   }
 } satisfies Event<'messageCreate'>
