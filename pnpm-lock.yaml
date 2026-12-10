@@ -27,14 +27,14 @@ importers:
         specifier: ^16.4.5
         version: 16.6.1
       mongoose:
-        specifier: ^8.24.8
-        version: 8.24.8(socks@2.8.9)
+        specifier: ^8.24.10
+        version: 8.24.10(socks@2.8.9)(supports-color@7.2.0)
       nsfwjs:
         specifier: 4.2.1
         version: 4.2.1(@tensorflow/tfjs@4.22.0(seedrandom@3.0.5))(buffer@6.0.3)
       pm2:
         specifier: ^7.1.2
-        version: 7.1.2
+        version: 7.1.2(supports-color@7.2.0)
       sharp:
         specifier: 0.34.5
         version: 0.34.5
@@ -894,6 +894,7 @@ packages:
   discord.js@14.28.0:
     resolution: {integrity: sha512-l/mIllvqvWQDWqa8NPw7b2AU2tM9oPWiWR6Jk54DTNlUdyArXbi+Y0m0sLIUtQ9O0x+tyVpDMCG6K6Kf0yeAWQ==}
     engines: {node: '>=18'}
+    deprecated: Please upgrade to 14.28.1 or newer as those versions solve a potential security issue related to the new permission fields on channels
 
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
@@ -1127,8 +1128,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@8.24.8:
-    resolution: {integrity: sha512-p6g/mvvW2PJlC3lgzQJ7PECArfaOTKWJVG/KHf67WYU3MvJ72ZWdv5u7syFRe881IjALMZpKwffNE97G10HTzg==}
+  mongoose@8.24.10:
+    resolution: {integrity: sha512-mvIBeudAZjSXteYMl66KA/2SJoTPAYqkkFLiZK5mzrquNDbDwmtvnK9azSRXKz0TWcCcc5ATG6WiOU0qsp2xNw==}
     engines: {node: '>=16.20.1'}
 
   mpath@0.9.0:
@@ -1711,21 +1712,21 @@ snapshots:
     dependencies:
       sparse-bitfield: 3.0.3
 
-  '@pm2/js-api@0.8.1':
+  '@pm2/js-api@0.8.1(supports-color@7.2.0)':
     dependencies:
       async: 2.6.4
-      debug: 4.3.7
+      debug: 4.3.7(supports-color@7.2.0)
       eventemitter2: 6.4.9
-      extrareqp2: 1.0.0(debug@4.3.7)
+      extrareqp2: 1.0.0(debug@4.3.7(supports-color@7.2.0))
       ws: 8.21.3
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - utf-8-validate
 
-  '@pm2/pm2-version-check@1.0.4':
+  '@pm2/pm2-version-check@1.0.4(supports-color@7.2.0)':
     dependencies:
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -2071,13 +2072,17 @@ snapshots:
 
   dayjs@1.11.15: {}
 
-  debug@4.3.7:
+  debug@4.3.7(supports-color@7.2.0):
     dependencies:
       ms: 2.1.3
+    optionalDependencies:
+      supports-color: 7.2.0
 
-  debug@4.4.3:
+  debug@4.4.3(supports-color@7.2.0):
     dependencies:
       ms: 2.1.3
+    optionalDependencies:
+      supports-color: 7.2.0
 
   delayed-stream@1.0.0: {}
 
@@ -2164,9 +2169,9 @@ snapshots:
 
   eventemitter2@6.4.9: {}
 
-  extrareqp2@1.0.0(debug@4.3.7):
+  extrareqp2@1.0.0(debug@4.3.7(supports-color@7.2.0)):
     dependencies:
-      follow-redirects: 1.16.2(debug@4.3.7)
+      follow-redirects: 1.16.2(debug@4.3.7(supports-color@7.2.0))
     transitivePeerDependencies:
       - debug
 
@@ -2184,9 +2189,9 @@ snapshots:
       mlly: 1.8.2
       rollup: 4.68.8
 
-  follow-redirects@1.16.2(debug@4.3.7):
+  follow-redirects@1.16.2(debug@4.3.7(supports-color@7.2.0)):
     optionalDependencies:
-      debug: 4.3.7
+      debug: 4.3.7(supports-color@7.2.0)
 
   form-data@4.0.7:
     dependencies:
@@ -2316,13 +2321,13 @@ snapshots:
     optionalDependencies:
       socks: 2.8.9
 
-  mongoose@8.24.8(socks@2.8.9):
+  mongoose@8.24.10(socks@2.8.9)(supports-color@7.2.0):
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
       mongodb: 6.20.0(socks@2.8.9)
       mpath: 0.9.0
-      mquery: 5.0.1
+      mquery: 5.0.1(supports-color@7.2.0)
       ms: 2.1.3
       sift: 17.1.3
     transitivePeerDependencies:
@@ -2337,9 +2342,9 @@ snapshots:
 
   mpath@0.9.0: {}
 
-  mquery@5.0.1:
+  mquery@5.0.1(supports-color@7.2.0):
     dependencies:
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -2389,10 +2394,10 @@ snapshots:
       run-series: 1.1.9
       tv4: 1.3.0
 
-  pm2@7.1.2:
+  pm2@7.1.2(supports-color@7.2.0):
     dependencies:
-      '@pm2/js-api': 0.8.1
-      '@pm2/pm2-version-check': 1.0.4
+      '@pm2/js-api': 0.8.1(supports-color@7.2.0)
+      '@pm2/pm2-version-check': 1.0.4(supports-color@7.2.0)
       amp: 0.3.1
       amp-message: 0.1.2
       ansis: 4.0.0-node10
@@ -2402,7 +2407,7 @@ snapshots:
       commander: 2.15.1
       croner: 4.1.97
       dayjs: 1.11.15
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@7.2.0)
       eventemitter2: 6.4.9
       fast-json-patch: 3.1.1
       glob-parent: 5.1.2
