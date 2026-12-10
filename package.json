@@ -19,10 +19,13 @@
   "license": "MIT",
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
+    "@tensorflow/tfjs": "4.22.0",
     "discord.js": "^14.28.0",
     "dotenv": "^16.4.5",
     "mongoose": "^8.24.8",
-    "pm2": "^7.1.2"
+    "nsfwjs": "4.2.1",
+    "pm2": "^7.1.2",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
