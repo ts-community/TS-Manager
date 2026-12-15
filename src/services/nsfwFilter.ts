@@ -16,8 +16,8 @@ type Model = { classify: (img: tf.Tensor3D) => Promise<Prediction[]> }
 
 /** Umbrales: Porn/Hentai explícitos; Sexy solo si es muy alto. */
 export const NSFW_THRESHOLDS: Partial<Record<Label, number>> = { Porn: 0.6, Hentai: 0.7, Sexy: 0.9 }
-const COMBINED_EXPLICIT_MIN = 0.4
-const COMBINED_TOTAL_MIN = 0.8
+const COMBINED_EXPLICIT_MIN = 0.45
+const COMBINED_TOTAL_MIN = 0.9
 export const NSFW_MAX_BYTES = 15 * 1024 * 1024
 
 let modelPromise: Promise<Model> | null = null
@@ -46,7 +46,8 @@ async function classifyNow(buffer: Buffer): Promise<NsfwVerdict> {
   const model = await loadModel()
   // Primer frame si es GIF/WebP animado.
   const { data, info } = await sharp(buffer, { pages: 1, failOn: 'none' })
-    .removeAlpha()
+    // Fondo blanco en PNG/stickers transparentes (removeAlpha deja negro y confunde al modelo).
+    .flatten({ background: "#ffffff" })
     .resize(224, 224, { fit: 'fill' })
     .raw()
     .toBuffer({ resolveWithObject: true })
@@ -59,17 +60,13 @@ async function classifyNow(buffer: Buffer): Promise<NsfwVerdict> {
       const limit = NSFW_THRESHOLDS[p.className]
       if (limit !== undefined && p.probability >= limit && (!hit || p.probability > hit.probability)) hit = p
     }
-    // Regla combinada: el modelo a menudo reparte la puntuación entre Sexy y Porn
-    // en desnudos reales. Si casi todo es NSFW y hay parte explícita, se marca.
+    // Regla combinada: desnudos reales a veces reparten la puntuación entre Sexy y Porn.
+    // Solo Porn cuenta como explícito aquí: sumar Hentai daba falsos positivos con
+    // dibujos/memes (Porn+Hentai ~0.3 cada uno sin ser NSFW).
     if (!hit) {
       const prob = (l: Label) => predictions.find(p => p.className === l)?.probability ?? 0
-      const explicit = prob('Porn') + prob('Hentai')
-      const total = explicit + prob('Sexy')
-      const combined = explicit >= COMBINED_EXPLICIT_MIN && total >= COMBINED_TOTAL_MIN
-      const nearlyAllNsfw = explicit >= 0.1 && total >= 0.95
-      const mostlyExplicit = explicit >= 0.5
-      if (combined || nearlyAllNsfw || mostlyExplicit) {
-        hit = { className: prob('Porn') >= prob('Hentai') ? 'Porn' : 'Hentai', probability: explicit + prob('Sexy') }
+      if (prob('Porn') >= COMBINED_EXPLICIT_MIN && prob('Porn') + prob('Sexy') >= COMBINED_TOTAL_MIN) {
+        hit = { className: 'Porn', probability: prob('Porn') }
       }
     }
     const top = hit ?? predictions[0]

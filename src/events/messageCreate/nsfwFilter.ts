@@ -86,7 +86,8 @@ export default {
             user: message.author.id,
             channel: message.channelId,
             label: verdict.label,
-            p: verdict.probability
+            p: verdict.probability,
+            scores: verdict.predictions.map(x => `${x.className}=${x.probability.toFixed(3)}`).join(" ")
           })
           await punish(message, verdict, buffer, url)
           return
