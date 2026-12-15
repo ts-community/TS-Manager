@@ -20,17 +20,22 @@
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "@tensorflow/tfjs": "4.22.0",
-    "discord.js": "^14.28.0",
+    "discord.js": "^14.28.1",
     "dotenv": "^16.4.5",
-    "mongoose": "^8.24.8",
+    "mongoose": "^9.13.6",
     "nsfwjs": "4.2.1",
     "pm2": "^7.1.2",
-    "sharp": "0.34.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.3.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws@>=8.0.0 <8.23.0": "^8.23.2"
+    }
   }
 }

@@ -347,7 +347,7 @@ export async function getTournament(tournamentId: string) {
 }
 
 export async function getTournaments(includeCancelled = false) {
-  const filter = includeCancelled ? {} : { status: { $ne: 'cancelled' } }
+  const filter = includeCancelled ? {} : { status: { $ne: 'cancelled' as const } }
   return Tournament.find(filter).sort({ startTime: -1 })
 }
 
