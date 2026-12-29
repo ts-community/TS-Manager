@@ -823,7 +823,7 @@ export async function syncPanels(client: Client): Promise<void> {
   }
 }
 
-async function syncLiveThread(client: Client, groups: StaffGroup[]): Promise<void> {
+export async function syncLiveThread(client: Client, groups: StaffGroup[]): Promise<void> {
   if (!client.user) return
   const thread = await client.channels.fetch(ASOCIACIONES_LIVE_THREAD_ID).catch(() => null)
   if (!thread || !('isThread' in thread) || !thread.isThread()) {
@@ -846,20 +846,24 @@ async function syncLiveThread(client: Client, groups: StaffGroup[]): Promise<voi
   const v2s = botMsgs.filter(m => isV2(m))
   const containers = renderStaffCenter(groups)
 
-  // Si falta el resumen o cambió el número de secciones V2: borrar TODO y recrear
-  const structureChanged = !summary || v2s.length !== containers.length
-  if (structureChanged) {
+  // La lista nombra a encargados y representantes: se ven como mención, pero nunca avisan
+  const allowedMentions = { parse: [] as never[] }
+  const summaryEmbed = createSummaryEmbed(groups)
+  const sendSection = (container: Container) =>
+    t.send({ flags: MessageFlags.IsComponentsV2, components: [container], allowedMentions })
+
+  // Sin resumen no hay orden que conservar: borrar todo y recrear
+  if (!summary) {
     liveMessagesDigest.clear()
     for (const msg of botMsgs) {
-      await (msg as unknown as { delete: (r?: string) => Promise<unknown> }).delete().catch(() => {})
+      await msg.delete().catch(() => {})
       await sleep(100)
     }
     try {
-      const summaryEmbed = createSummaryEmbed(groups)
-      await (t.send as (p: { embeds: EmbedBuilder[] }) => Promise<unknown>)({ embeds: [summaryEmbed] })
+      await t.send({ embeds: [summaryEmbed], allowedMentions })
       await sleep(200)
       for (const container of containers) {
-        await (t.send as (p: { flags: number, components: Container[] }) => Promise<unknown>)({ flags: MessageFlags.IsComponentsV2, components: [container] })
+        await sendSection(container)
         await sleep(200)
       }
     } catch (error) {
@@ -871,22 +875,43 @@ async function syncLiveThread(client: Client, groups: StaffGroup[]): Promise<voi
     return
   }
 
-  // Estructura intacta: solo actualizar el contenido que cambió (digest en caché = cero llamadas)
-  const summaryDigest = JSON.stringify(createSummaryEmbed(groups).toJSON())
+  // Solo se actualiza el contenido que cambió (digest en caché = cero llamadas)
+  const summaryDigest = JSON.stringify(summaryEmbed.toJSON())
   let edited = 0
   if (liveMessagesDigest.get(summary.id) !== summaryDigest) {
-    await (summary as unknown as { edit: (p: { embeds: EmbedBuilder[] }) => Promise<unknown> }).edit({ embeds: [createSummaryEmbed(groups)] }).catch(() => {})
+    await summary.edit({ embeds: [summaryEmbed], allowedMentions }).catch(() => {})
     liveMessagesDigest.set(summary.id, summaryDigest)
     edited++
     await sleep(150)
   }
+  // Si cambia el número de secciones se reutilizan los mensajes: se añaden o borran solo los del final
   for (let i = 0; i < containers.length; i++) {
+    const message = v2s[i]
+    if (!message) {
+      try {
+        await sendSection(containers[i])
+      } catch (error) {
+        logger.warn('AsociacionesPanel: fallo añadiendo una sección a la lista', {
+          message: error instanceof Error ? error.message : 'Unknown error'
+        })
+        break
+      }
+      edited++
+      await sleep(200)
+      continue
+    }
     const digest = containerDigest(containers[i])
-    if (liveMessagesDigest.get(v2s[i].id) === digest) continue
-    await (v2s[i] as unknown as { edit: (p: unknown) => Promise<unknown> }).edit({ flags: MessageFlags.IsComponentsV2, components: [containers[i]] }).catch(() => {})
-    liveMessagesDigest.set(v2s[i].id, digest)
+    if (liveMessagesDigest.get(message.id) === digest) continue
+    await message.edit({ flags: MessageFlags.IsComponentsV2, components: [containers[i]], allowedMentions }).catch(() => {})
+    liveMessagesDigest.set(message.id, digest)
     edited++
     await sleep(150)
+  }
+  for (const extra of v2s.slice(containers.length)) {
+    await extra.delete().catch(() => {})
+    liveMessagesDigest.delete(extra.id)
+    edited++
+    await sleep(100)
   }
   if (edited > 1) logger.info('AsociacionesPanel: hilo en vivo actualizado', { mensajes: edited })
 }
