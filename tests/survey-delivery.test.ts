@@ -8,7 +8,7 @@ import {writeFile,mkdir} from 'node:fs/promises'
 import type {Week} from '../src/services/surveys'
 
 Object.assign(process.env,{TOKEN:'fixture',MONGO_URL:'mongodb://127.0.0.1:37191',GUILD_ID:ch.guild,PREFIX:'!',INTERNAL_API_KEY:'fixture'})
-const {renderBoard,describe}=await import('../src/services/surveys')
+const {renderBoard,describe,holder}=await import('../src/services/surveys')
 
 const weekday='2026-11-24'
 const days=['2026-11-23',weekday,'2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-29']
@@ -18,6 +18,11 @@ test('cartel con siete días y dos refuerzos en orden',async()=>{
   const png=await renderBoard(week)
   assert.equal(png.readUInt32BE(16),1400)
   assert.match(describe(week,week.items[1]),/Nora.*Izan, Vega/)
+  // Un día pasado muestra lo que ocurrió: quién publicó, o que quedó sin realizar.
+  const done={...week.items[0],status:'published',publication:{authorId:week.items[1].primaryId!,messageId:'1'}}
+  assert.equal(holder(done),week.items[1].primaryId)
+  assert.match(describe(week,done),/Realizada por Nora/)
+  assert.match(describe(week,{...week.items[0],status:'review',publication:undefined}),/Sin realizar/)
   if(process.env.SAVE_STAFF_QA==='1'){
     await mkdir('qa',{recursive:true})
     await writeFile('qa/cartel-semana.png',png)
