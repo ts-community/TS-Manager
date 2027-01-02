@@ -1,7 +1,7 @@
 import { reconcileTrials } from '../../services/staff'
 import mongoose from 'mongoose'
 import type { Event } from '#types/events'
-import { ActivityType, Client } from 'discord.js'
+import { ActivityType, Client, ContainerBuilder, MessageFlags, TextDisplayBuilder, SeparatorBuilder } from 'discord.js'
 import { mongoURL } from '../../config/env'
 import logger from '../../utils/logger'
 import { publishServiceThreads } from '../../services/services'
@@ -22,9 +22,12 @@ export default {
     const channel = await client.channels.fetch(RESTART_NOTIFY_THREAT_ID)
 
     if (channel?.isThread()) {
-      await channel.send(
-        `🔄 Bot reiniciado correctamente - <t:${Math.floor(Date.now() / 1000)}:F>`
-      )
+      const container = new ContainerBuilder()
+        .setAccentColor(0x3498DB)
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🔄 ${client.user.username}\nBot reiniciado correctamente.`))
+        .addSeparatorComponents(new SeparatorBuilder())
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# <t:${Math.floor(Date.now() / 1000)}:F>`))
+      await channel.send({ components: [container], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } })
     }
   } catch (error) {
     logger.error('No se pudo enviar el aviso de reinicio', {
