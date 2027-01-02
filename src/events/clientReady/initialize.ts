@@ -1,7 +1,7 @@
 import { reconcileTrials } from '../../services/staff'
 import mongoose from 'mongoose'
 import type { Event } from '#types/events'
-import { ActivityType, Client, ContainerBuilder, MessageFlags, TextDisplayBuilder, SeparatorBuilder } from 'discord.js'
+import { ActivityType, Client, ContainerBuilder, MessageFlags, TextDisplayBuilder } from 'discord.js'
 import { mongoURL } from '../../config/env'
 import logger from '../../utils/logger'
 import { publishServiceThreads } from '../../services/services'
@@ -25,8 +25,6 @@ export default {
       const container = new ContainerBuilder()
         .setAccentColor(0x3498DB)
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## 🔄 ${client.user.username}\nBot reiniciado correctamente.`))
-        .addSeparatorComponents(new SeparatorBuilder())
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# <t:${Math.floor(Date.now() / 1000)}:F>`))
       await channel.send({ components: [container], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } })
     }
   } catch (error) {
