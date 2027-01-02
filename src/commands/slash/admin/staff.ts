@@ -2,8 +2,9 @@ import { SlashCommandBuilder, EmbedBuilder, type ColorResolvable } from 'discord
 import type { SlashCommand } from '../../../types/commands'
 import Guild from '../../../models/Guild'
 import { setGuildConfigCache } from '../../../services/guild'
+import { centralizeCommand } from '../../../utils/commandActions'
 
-export default {
+export default centralizeCommand({
   data: new SlashCommandBuilder()
     .setName('staff')
     .setDescription('Gestionar roles de staff')
@@ -43,6 +44,7 @@ export default {
       })
     }
 
+    await interaction.deferReply({ ephemeral: true })
     const config =
       await Guild.findOne({ guildId: interaction.guild.id }) ||
       await Guild.create({ guildId: interaction.guild.id })
@@ -54,11 +56,13 @@ export default {
 
       if (title) embed.setTitle(title)
 
-      return interaction.reply({ embeds: [embed] })
+      return interaction.editReply({ embeds: [embed] })
     }
 
     if (sub === 'añadir-rol') {
       const role = interaction.options.getRole('rol', true)
+
+      if (role.id === interaction.guild.id) return replyEmbed('Red', '@everyone no puede registrarse como staff.')
 
       if (config.staffRoleIds.includes(role.id)) {
         return replyEmbed('Red', `${role} ya está configurado.`)
@@ -97,4 +101,4 @@ export default {
       return replyEmbed('Blue', roles, 'Roles del Staff')
     }
   }
-} satisfies SlashCommand
+} satisfies SlashCommand, { defaultAction: 'mostrar', names: { 'añadir-rol': 'añadir', 'remover-rol': 'quitar', mostrar: 'ver' } })

@@ -405,7 +405,7 @@ export function buildAssociationDetailPayload(
     container
       .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        hint ?? '-# Para editar esta asociación usa `/asociaciones editar`. Para eliminarla usa `/asociaciones eliminar`.'
+        hint ?? '-# Para editar esta asociación usa `/asociaciones editar`. Para retirar su registro usa `/asociaciones quitar`.'
       ))
   }
 

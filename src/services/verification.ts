@@ -46,6 +46,7 @@ import GuildModel from '../models/Guild'
 import User from '../models/User'
 import type { UserDocument } from '../models/User'
 import logger from '../utils/logger'
+import { clubRoleIssue } from './roleSafety'
 
 const PANEL_ACCENT = 0x3B82F6
 const API_DELAY_MS = 300
@@ -111,7 +112,7 @@ function isClubRoleName(name: string): boolean {
   return name.startsWith(`${CLUB_ROLE_EMOJI} Miembro `)
 }
 
-function collectManagedRoleIds(clubs: ResolvedClub[], guild?: Guild): Set<string> {
+function collectManagedRoleIds(clubs: ResolvedClub[], guild?: Guild, staffRoleIds: string[] = []): Set<string> {
   const managed = new Set<string>()
 
   for (const tier of [...TROPHY_ROLES, ...VICTORY_ROLES]) {
@@ -123,14 +124,14 @@ function collectManagedRoleIds(clubs: ResolvedClub[], guild?: Guild): Set<string
   }
 
   for (const club of clubs) {
-    if (club.roleId) managed.add(club.roleId)
+    if (club.roleId && (!guild || !clubRoleIssue(guild.roles.cache.get(club.roleId), guild, staffRoleIds))) managed.add(club.roleId)
   }
 
   // Los roles de club que ya no pertenecen a la configuración actual también
   // se gestionan: si un club se elimina, sus miembros no deben conservar el rol.
   if (guild) {
     for (const role of guild.roles.cache.values()) {
-      if (isClubRoleName(role.name)) managed.add(role.id)
+      if (isClubRoleName(role.name) && !clubRoleIssue(role, guild, staffRoleIds)) managed.add(role.id)
     }
   }
 
@@ -589,6 +590,7 @@ export async function syncMemberRoles(
   const club = clubTag ? clubs.find((entry) => normalizeBrawlTag(entry.tag) === clubTag) : undefined
   const clubRoleId = club?.roleId ?? null
   const isRegisteredClub = club !== undefined
+  const { staffRoleIds } = await getGuildConfig()
 
   const desired = new Set<string>()
   if (VERIFIED_ROLE_ID) desired.add(VERIFIED_ROLE_ID)
@@ -605,9 +607,13 @@ export async function syncMemberRoles(
     if (rankRole) desired.add(rankRole)
   }
 
-  if (clubRoleId) desired.add(clubRoleId)
+  if (clubRoleId) {
+    const issue = clubRoleIssue(member.guild.roles.cache.get(clubRoleId), member.guild, staffRoleIds)
+    if (!issue) desired.add(clubRoleId)
+    else logger.warn('Se omitió un rol de club inseguro en la verificación', { roleId: clubRoleId, reason: issue })
+  }
 
-  const managed = collectManagedRoleIds(clubs, member.guild)
+  const managed = collectManagedRoleIds(clubs, member.guild, staffRoleIds)
   const added: string[] = []
   const removed: string[] = []
   const failed: string[] = []
@@ -650,7 +656,7 @@ export async function syncMemberRoles(
 }
 
 export async function applyUnverifiedRoles(member: GuildMember, clubs: ResolvedClub[]): Promise<void> {
-  const managed = collectManagedRoleIds(clubs, member.guild)
+  const managed = collectManagedRoleIds(clubs, member.guild, (await getGuildConfig()).staffRoleIds)
 
   for (const roleId of managed) {
     if (!member.roles.cache.has(roleId)) continue
@@ -1182,7 +1188,7 @@ async function cleanupOrphanManagedRoles(
   clubs: ResolvedClub[]
 ): Promise<number> {
   const byDiscordId = new Map(users.map((user) => [user.discordId, user]))
-  const managed = [...collectManagedRoleIds(clubs, guild)]
+  const managed = [...collectManagedRoleIds(clubs, guild, (await getGuildConfig()).staffRoleIds)]
   let cleaned = 0
 
   for (const member of members) {

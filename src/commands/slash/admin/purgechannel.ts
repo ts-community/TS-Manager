@@ -1,6 +1,8 @@
-import { ChannelType, EmbedBuilder, SlashCommandBuilder } from 'discord.js'
+import { ChannelType, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
 import { addPurgeChannel, getGuildConfig, removePurgeChannel } from '../../../services/guild'
+import { centralizeCommand } from '../../../utils/commandActions'
+import { BUSCAR_EQUIPO_CHANNEL_ID } from '../../../services/buscarEquipo'
 
 const DEFAULT_INTERVAL_MINUTES = 5
 
@@ -9,7 +11,7 @@ function formatChannel(channelId: string, guildChannels: Map<string, { toString(
   return channel ? `${channel}` : `<#${channelId}>`
 }
 
-export default {
+export default centralizeCommand({
   data: new SlashCommandBuilder()
     .setName('purgechannel')
     .setDescription('Configurar canales con limpieza automática')
@@ -33,6 +35,9 @@ export default {
             .setRequired(false)
         )
     )
+    .addSubcommand(sub => sub.setName('editar').setDescription('Cambiar el intervalo de un canal configurado')
+      .addChannelOption(opt => opt.setName('canal').setDescription('Canal configurado').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true))
+      .addIntegerOption(opt => opt.setName('minutos').setDescription('Nuevo intervalo en minutos').setMinValue(1).setMaxValue(1440).setRequired(true)))
     .addSubcommand(sub =>
       sub
         .setName('remover')
@@ -58,6 +63,7 @@ export default {
       })
     }
 
+    await interaction.deferReply({ ephemeral: true })
     const guild = interaction.guild
     const sub = interaction.options.getSubcommand()
     const config = await getGuildConfig()
@@ -69,12 +75,25 @@ export default {
 
       if (title) embed.setTitle(title)
 
-      return interaction.reply({ embeds: [embed] })
+      return interaction.editReply({ embeds: [embed] })
     }
 
-    if (sub === 'agregar') {
+    if (sub === 'agregar' || sub === 'editar') {
       const channel = interaction.options.getChannel('canal', true, [ChannelType.GuildText, ChannelType.GuildAnnouncement])
       const intervalMinutes = interaction.options.getInteger('minutos') ?? DEFAULT_INTERVAL_MINUTES
+      if (channel.id === BUSCAR_EQUIPO_CHANNEL_ID) return replyEmbed('Red', 'El canal de buscar equipo está protegido frente a esta limpieza.')
+      const actual = await guild.channels.fetch(channel.id)
+      const me = await guild.members.fetchMe()
+      if (!actual?.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages])) {
+        return replyEmbed('Red', 'El bot necesita Ver canal, Leer historial y Gestionar mensajes en ese canal.')
+      }
+      if (sub === 'editar') {
+        const entry = config.purgeChannels.find(item => item.channelId === channel.id)
+        if (!entry) return replyEmbed('Red', 'Ese canal no está configurado. Usa accion:añadir.')
+        entry.intervalMinutes = intervalMinutes
+        await config.save()
+        return replyEmbed('Green', `Intervalo de ${channel}: **${intervalMinutes}** minutos.`)
+      }
 
       if (config.purgeChannels.some(p => p.channelId === channel.id)) {
         return replyEmbed('Red', `${channel} ya está configurado para limpieza automática.`)
@@ -107,4 +126,4 @@ export default {
       return replyEmbed('Blue', channels, 'Canales con Limpieza Automática')
     }
   }
-} satisfies SlashCommand
+} satisfies SlashCommand, { defaultAction: 'ver', names: { agregar: 'añadir', remover: 'quitar' } })

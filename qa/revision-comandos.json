@@ -1,0 +1,1024 @@
+[
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "blacklist",
+    "path": "src/commands/slash/admin/blacklist.ts",
+    "description": "Consulta y gestiona las blacklist",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Añadir",
+            "value": "añadir"
+          },
+          {
+            "name": "Quitar",
+            "value": "quitar"
+          },
+          {
+            "name": "Ver",
+            "value": "ver"
+          },
+          {
+            "name": "Lista",
+            "value": "lista"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: lista)",
+        "required": false
+      },
+      {
+        "name": "usuario",
+        "description": "Usuario que quieres consultar o gestionar",
+        "required": false,
+        "type": 6
+      },
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Torneos",
+            "value": "tournaments"
+          },
+          {
+            "name": "Economía",
+            "value": "economy"
+          }
+        ],
+        "name": "categoria",
+        "description": "Categoría de la blacklist",
+        "required": false
+      },
+      {
+        "type": 3,
+        "name": "motivo",
+        "description": "Motivo de la blacklist",
+        "required": false,
+        "max_length": 500
+      },
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "1 semana",
+            "value": "7"
+          },
+          {
+            "name": "2 semanas",
+            "value": "14"
+          },
+          {
+            "name": "1 mes",
+            "value": "30"
+          },
+          {
+            "name": "2 meses",
+            "value": "60"
+          },
+          {
+            "name": "3 meses",
+            "value": "90"
+          },
+          {
+            "name": "4 meses",
+            "value": "120"
+          },
+          {
+            "name": "5 meses",
+            "value": "150"
+          },
+          {
+            "name": "6 meses",
+            "value": "180"
+          },
+          {
+            "name": "1 año",
+            "value": "365"
+          },
+          {
+            "name": "Permanente",
+            "value": "permanent"
+          }
+        ],
+        "name": "duracion",
+        "description": "Duración de la blacklist",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "boosters",
+    "path": "src/commands/slash/admin/boosters.ts",
+    "description": "Admin · gestionar los beneficios de los boosters",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "configurar",
+            "value": "configurar"
+          },
+          {
+            "name": "rol",
+            "value": "rol"
+          },
+          {
+            "name": "vincular",
+            "value": "vincular"
+          },
+          {
+            "name": "ajustar",
+            "value": "ajustar"
+          },
+          {
+            "name": "ver",
+            "value": "ver"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "name": "rol-doble",
+        "description": "Rol decorativo que se asignará con dos boosts registrados",
+        "required": false,
+        "type": 8
+      },
+      {
+        "name": "usuario",
+        "description": "Booster que recibirá el rol",
+        "required": false,
+        "type": 6
+      },
+      {
+        "type": 3,
+        "name": "nombre",
+        "description": "Nombre del rol personalizado",
+        "required": false,
+        "max_length": 100,
+        "min_length": 1
+      },
+      {
+        "type": 3,
+        "name": "color",
+        "description": "Color principal, por ejemplo #FF73FA",
+        "required": false
+      },
+      {
+        "type": 3,
+        "name": "color-secundario",
+        "description": "Segundo color del degradado; omitir para usar color normal",
+        "required": false
+      },
+      {
+        "name": "icono",
+        "description": "Imagen PNG, JPEG o WebP de hasta 256 KB",
+        "required": false,
+        "type": 11
+      },
+      {
+        "name": "quitar-icono",
+        "description": "Eliminar el icono actual del rol",
+        "required": false,
+        "type": 5
+      },
+      {
+        "name": "rol",
+        "description": "Rol personal existente, sin compartir con otros miembros",
+        "required": false,
+        "type": 8
+      },
+      {
+        "max_value": 1000,
+        "min_value": 0,
+        "type": 4,
+        "name": "cantidad",
+        "description": "Boosts actuales comprobados por un administrador",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "clubes",
+    "path": "src/commands/slash/admin/clubes.ts",
+    "description": "Gestionar clubes de Brawl Stars (sin parámetros muestra el resumen)",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "ver",
+            "value": "ver"
+          },
+          {
+            "name": "añadir",
+            "value": "añadir"
+          },
+          {
+            "name": "quitar",
+            "value": "quitar"
+          },
+          {
+            "name": "editar",
+            "value": "editar"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "tag",
+        "description": "Tag del club, por ejemplo #2ABC123",
+        "required": false
+      },
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "nombre",
+        "description": "Nombre del club (alternativa al tag para remover/editar)",
+        "required": false
+      },
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "pais",
+        "description": "País para el top local, ej. ES (España), MX (México)",
+        "required": false,
+        "max_length": 2,
+        "min_length": 2
+      },
+      {
+        "name": "rol",
+        "description": "Rol decorativo de Discord que representará a este club",
+        "required": false,
+        "type": 8
+      }
+    ],
+    "autocomplete": true
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "purgechannel",
+    "path": "src/commands/slash/admin/purgechannel.ts",
+    "description": "Configurar canales con limpieza automática",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "añadir",
+            "value": "añadir"
+          },
+          {
+            "name": "editar",
+            "value": "editar"
+          },
+          {
+            "name": "quitar",
+            "value": "quitar"
+          },
+          {
+            "name": "ver",
+            "value": "ver"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "channel_types": [
+          0,
+          5
+        ],
+        "name": "canal",
+        "description": "Canal que se limpiará automáticamente",
+        "required": false,
+        "type": 7
+      },
+      {
+        "max_value": 1440,
+        "min_value": 1,
+        "type": 4,
+        "name": "minutos",
+        "description": "Cada cuántos minutos se limpiará el canal (por defecto 5)",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "staff",
+    "path": "src/commands/slash/admin/staff.ts",
+    "description": "Gestionar roles de staff",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "añadir",
+            "value": "añadir"
+          },
+          {
+            "name": "quitar",
+            "value": "quitar"
+          },
+          {
+            "name": "ver",
+            "value": "ver"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "name": "rol",
+        "description": "Rol a añadir",
+        "required": false,
+        "type": 8
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "starboard",
+    "path": "src/commands/slash/admin/starboard.ts",
+    "description": "Configurar el starboard",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "configurar",
+            "value": "configurar"
+          },
+          {
+            "name": "ver",
+            "value": "ver"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "max_value": 50,
+        "min_value": 1,
+        "type": 4,
+        "name": "estrellas",
+        "description": "Número mínimo de ⭐ necesarias",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "ticket",
+    "path": "src/commands/slash/admin/ticket.ts",
+    "description": "Gestionar el estado del ticket actual",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "ver",
+            "value": "ver"
+          },
+          {
+            "name": "fijar",
+            "value": "fijar"
+          },
+          {
+            "name": "cerrar",
+            "value": "cerrar"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Solicitado",
+            "value": "solicitado"
+          },
+          {
+            "name": "En curso",
+            "value": "en_curso"
+          },
+          {
+            "name": "En revisión",
+            "value": "en_revision"
+          },
+          {
+            "name": "Entregado",
+            "value": "entregado"
+          }
+        ],
+        "name": "estado",
+        "description": "Nuevo estado",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "torneos",
+    "path": "src/commands/slash/admin/torneos.ts",
+    "description": "Crear y gestionar torneos",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "crear",
+            "value": "crear"
+          },
+          {
+            "name": "editar",
+            "value": "editar"
+          },
+          {
+            "name": "configurar",
+            "value": "configurar"
+          },
+          {
+            "name": "cancelar",
+            "value": "cancelar"
+          },
+          {
+            "name": "lista",
+            "value": "lista"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: lista)",
+        "required": false
+      },
+      {
+        "type": 3,
+        "name": "nombre",
+        "description": "Nombre del torneo (crear o cancelar)",
+        "required": false,
+        "max_length": 64
+      },
+      {
+        "type": 3,
+        "name": "fecha",
+        "description": "Fecha DD/MM/AAAA",
+        "required": false
+      },
+      {
+        "type": 3,
+        "name": "hora",
+        "description": "Hora HH:mm, zona España peninsular",
+        "required": false
+      },
+      {
+        "type": 4,
+        "choices": [
+          {
+            "name": "8",
+            "value": 8
+          },
+          {
+            "name": "12",
+            "value": 12
+          },
+          {
+            "name": "16",
+            "value": 16
+          },
+          {
+            "name": "24",
+            "value": 24
+          },
+          {
+            "name": "32",
+            "value": 32
+          }
+        ],
+        "name": "cupos",
+        "description": "Máximo de equipos o jugadores según modalidad",
+        "required": false
+      },
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Por equipos (por defecto)",
+            "value": "teams"
+          },
+          {
+            "name": "Individual (jugadores)",
+            "value": "solo"
+          }
+        ],
+        "name": "modalidad",
+        "description": "Por equipos si se omite",
+        "required": false
+      },
+      {
+        "max_value": 12,
+        "min_value": 1,
+        "type": 4,
+        "name": "duracion",
+        "description": "Horas del evento; por defecto 2 al crear",
+        "required": false
+      },
+      {
+        "name": "evento",
+        "description": "Crear evento de Discord; por defecto sí",
+        "required": false,
+        "type": 5
+      },
+      {
+        "channel_types": [
+          0,
+          5
+        ],
+        "name": "canal-inscripciones",
+        "description": "Panel de inscripción",
+        "required": false,
+        "type": 7
+      },
+      {
+        "channel_types": [
+          0,
+          5
+        ],
+        "name": "canal-inscritos",
+        "description": "Panel de inscritos",
+        "required": false,
+        "type": 7
+      },
+      {
+        "name": "incluir-cancelados",
+        "description": "Incluir cancelados al listar",
+        "required": false,
+        "type": 5
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "valoraciones",
+    "path": "src/commands/slash/admin/valoraciones.ts",
+    "description": "Ver las valoraciones del servicio",
+    "aliases": [],
+    "cooldown": null,
+    "options": [],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "admin",
+    "name": "verificacion",
+    "path": "src/commands/slash/admin/verificacion.ts",
+    "description": "Resumen, publicar panel, cambiar tag o desverificar",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "ver",
+            "value": "ver"
+          },
+          {
+            "name": "publicar-panel",
+            "value": "publicar-panel"
+          },
+          {
+            "name": "cambiar-tag",
+            "value": "cambiar-tag"
+          },
+          {
+            "name": "desverificar",
+            "value": "desverificar"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer",
+        "required": false
+      },
+      {
+        "name": "usuario",
+        "description": "Miembro al que aplicar cambiar-tag o desverificar",
+        "required": false,
+        "type": 6
+      },
+      {
+        "type": 3,
+        "name": "tag",
+        "description": "Nuevo tag de Brawl Stars (solo cambiar-tag), ej. #2ABC123",
+        "required": false
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "staff",
+    "name": "asociaciones",
+    "path": "src/commands/slash/staff/asociaciones.ts",
+    "description": "Gestión de asociaciones",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 1,
+        "name": "ver",
+        "description": "Muestra la información de una asociación o de las que gestiona un staff",
+        "options": [
+          {
+            "autocomplete": true,
+            "type": 3,
+            "name": "asociacion",
+            "description": "Ver una asociación concreta (búsqueda por nombre)",
+            "required": false
+          },
+          {
+            "name": "encargado",
+            "description": "Ver las asociaciones gestionadas por este staff",
+            "required": false,
+            "type": 6
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "name": "crear",
+        "description": "Crea una asociación nueva o adosa un canal ya existente",
+        "options": [
+          {
+            "name": "representante",
+            "description": "Representante de la asociación",
+            "required": true,
+            "type": 6
+          },
+          {
+            "max_value": 365,
+            "min_value": 1,
+            "type": 4,
+            "name": "dias",
+            "description": "Días entre renovaciones",
+            "required": true
+          },
+          {
+            "type": 3,
+            "name": "emoji",
+            "description": "Emoji del canal nuevo (formato 「emoji」nombre-a-nombre)",
+            "required": false
+          },
+          {
+            "type": 3,
+            "name": "nombre",
+            "description": "Nombre de la asociación, con mayúsculas correctas",
+            "required": false,
+            "max_length": 64,
+            "min_length": 1
+          },
+          {
+            "channel_types": [
+              0
+            ],
+            "name": "canal",
+            "description": "Canal ya existente (si no se crea uno nuevo)",
+            "required": false,
+            "type": 7
+          },
+          {
+            "name": "encargado",
+            "description": "Miembro del staff encargado de esta asociación (por defecto: tú)",
+            "required": false,
+            "type": 6
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "name": "editar",
+        "description": "Edita los campos de una asociación",
+        "options": [
+          {
+            "autocomplete": true,
+            "type": 3,
+            "name": "asociacion",
+            "description": "Asociación a editar",
+            "required": true
+          },
+          {
+            "type": 3,
+            "name": "nombre",
+            "description": "Nuevo nombre de la asociación, con mayúsculas correctas",
+            "required": false,
+            "max_length": 64,
+            "min_length": 1
+          },
+          {
+            "name": "representante",
+            "description": "Nuevo representante de la asociación",
+            "required": false,
+            "type": 6
+          },
+          {
+            "name": "encargado",
+            "description": "Nuevo miembro del staff encargado de la asociación",
+            "required": false,
+            "type": 6
+          },
+          {
+            "max_value": 365,
+            "min_value": 1,
+            "type": 4,
+            "name": "dias",
+            "description": "Nueva frecuencia de renovación, en días",
+            "required": false
+          },
+          {
+            "channel_types": [
+              0
+            ],
+            "name": "canal",
+            "description": "Nuevo canal de la asociación",
+            "required": false,
+            "type": 7
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "name": "quitar",
+        "description": "Retira el registro de una asociación, conservando el canal",
+        "options": [
+          {
+            "autocomplete": true,
+            "type": 3,
+            "name": "asociacion",
+            "description": "Asociación a eliminar",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "autocomplete": true
+  },
+  {
+    "type": "slash",
+    "permission": "staff",
+    "name": "encuestas",
+    "path": "src/commands/slash/staff/encuestas.ts",
+    "description": "Reparto semanal del equipo",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 1,
+        "name": "mis-turnos",
+        "description": "Staff · consulta privada de tus turnos",
+        "options": []
+      },
+      {
+        "type": 1,
+        "name": "semana",
+        "description": "Staff · ver el reparto completo",
+        "options": []
+      },
+      {
+        "type": 1,
+        "name": "editar",
+        "description": "Instructor · editar el reparto",
+        "options": [
+          {
+            "type": 4,
+            "choices": [
+              {
+                "name": "Lunes",
+                "value": 1
+              },
+              {
+                "name": "Martes",
+                "value": 2
+              },
+              {
+                "name": "Miércoles",
+                "value": 3
+              },
+              {
+                "name": "Jueves",
+                "value": 4
+              },
+              {
+                "name": "Viernes",
+                "value": 5
+              },
+              {
+                "name": "Sábado",
+                "value": 6
+              },
+              {
+                "name": "Domingo",
+                "value": 7
+              }
+            ],
+            "name": "dia",
+            "description": "Día de la semana",
+            "required": true
+          },
+          {
+            "type": 3,
+            "choices": [
+              {
+                "name": "Solo esta semana",
+                "value": "week"
+              },
+              {
+                "name": "Cambiar reparto semanal",
+                "value": "template"
+              }
+            ],
+            "name": "alcance",
+            "description": "Alcance del cambio",
+            "required": true
+          },
+          {
+            "name": "titular",
+            "description": "Nuevo titular (opcional)",
+            "required": false,
+            "type": 6
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "name": "cancelar",
+        "description": "Instructor · cancelar un día",
+        "options": [
+          {
+            "type": 4,
+            "choices": [
+              {
+                "name": "Lunes",
+                "value": 1
+              },
+              {
+                "name": "Martes",
+                "value": 2
+              },
+              {
+                "name": "Miércoles",
+                "value": 3
+              },
+              {
+                "name": "Jueves",
+                "value": 4
+              },
+              {
+                "name": "Viernes",
+                "value": 5
+              },
+              {
+                "name": "Sábado",
+                "value": 6
+              },
+              {
+                "name": "Domingo",
+                "value": 7
+              }
+            ],
+            "name": "dia",
+            "description": "Día de la semana",
+            "required": true
+          },
+          {
+            "type": 3,
+            "choices": [
+              {
+                "name": "Solo esta semana",
+                "value": "week"
+              },
+              {
+                "name": "Cambiar reparto semanal",
+                "value": "template"
+              }
+            ],
+            "name": "alcance",
+            "description": "Alcance del cambio",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "staff",
+    "name": "notas",
+    "path": "src/commands/slash/staff/notas.ts",
+    "description": "Observaciones compartidas del equipo",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "añadir",
+            "value": "añadir"
+          },
+          {
+            "name": "ver",
+            "value": "ver"
+          }
+        ],
+        "name": "accion",
+        "description": "Qué hacer (por defecto: ver)",
+        "required": false
+      },
+      {
+        "name": "usuario",
+        "description": "Miembro del equipo",
+        "required": false,
+        "type": 6
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "staff",
+    "name": "revivirchat",
+    "path": "src/commands/slash/staff/revivirchat.ts",
+    "description": "Staff · enviar un aviso para activar el chat",
+    "aliases": [],
+    "cooldown": null,
+    "options": [
+      {
+        "type": 3,
+        "name": "mensaje",
+        "description": "Texto del aviso",
+        "required": true,
+        "max_length": 1976,
+        "min_length": 1
+      }
+    ],
+    "autocomplete": false
+  },
+  {
+    "type": "slash",
+    "permission": "member",
+    "name": "ping",
+    "path": "src/commands/slash/member/ping.ts",
+    "description": "Ver la latencia del bot",
+    "aliases": [],
+    "cooldown": null,
+    "options": [],
+    "autocomplete": false
+  }
+]

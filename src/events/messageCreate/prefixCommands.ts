@@ -6,7 +6,7 @@ import logger from '../../utils/logger'
 
 const PERMISSION_MESSAGES: Record<string, string | null> = {
   admin: 'Este comando requiere permisos de Administrador para ser utilizado',
-  staff: 'Este comando require tener un rol de staff para ser utilizado',
+  staff: 'Este comando requiere tener un rol de staff para ser utilizado',
   member: null
 }
 

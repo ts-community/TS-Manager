@@ -4,6 +4,7 @@ import {
 } from 'discord.js'
 
 import type { SlashCommand } from '../../../types/commands'
+import { actionOptionsError } from '../../../utils/commandActions'
 
 import {
   BlacklistDuration,
@@ -68,13 +69,13 @@ export default {
 
     .addStringOption(option =>
       option
-        .setName('operacion')
-        .setDescription('Operación (por defecto: lista)')
+        .setName('accion')
+        .setDescription('Qué hacer (por defecto: lista)')
         .setRequired(false)
         .addChoices(
           { name: 'Añadir', value: 'añadir' },
           { name: 'Quitar', value: 'quitar' },
-          { name: 'Consultar', value: 'consultar' },
+          { name: 'Ver', value: 'ver' },
           { name: 'Lista', value: 'lista' }
         )
     )
@@ -121,11 +122,19 @@ export default {
     }
 
     try {
-      await interaction.deferReply()
+      await interaction.deferReply({ ephemeral: true })
 
       const guild = interaction.guild
-      const operation =
-        interaction.options.getString('operacion') ?? 'lista'
+      const selectedAction = interaction.options.getString('accion') ?? 'lista'
+      const operation = selectedAction === 'ver' ? 'consultar' : selectedAction
+      const allowed: Record<string, string[]> = {
+        lista: ['categoria'], consultar: ['usuario', 'categoria'],
+        añadir: ['usuario', 'categoria', 'motivo', 'duracion'], quitar: ['usuario', 'categoria']
+      }
+      const required: Record<string, string[]> = { añadir: ['usuario', 'categoria', 'motivo', 'duracion'], quitar: ['usuario', 'categoria'] }
+      if (!allowed[operation]) return interaction.editReply('Acción no válida.')
+      const optionsError = actionOptionsError(interaction.options.data, allowed[operation], required[operation])
+      if (optionsError) return interaction.editReply(optionsError)
 
       const user = interaction.options.getUser('usuario')
 
@@ -159,7 +168,7 @@ export default {
               : 'Estas son tus entradas en la blacklist.'
           )
 
-        for (const type of ['tournaments', 'economy'] as const) {
+        for (const type of category ? [category] : ['tournaments', 'economy'] as const) {
           const entry = blacklist[type]
 
           if (!entry) {

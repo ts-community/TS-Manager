@@ -5,7 +5,7 @@ import logger from '../../utils/logger'
 
 const PERMISSION_MESSAGES: Record<string, string | null> = {
   admin: 'Este comando requiere permisos de Administrador para ser utilizado',
-  staff: 'Este comando require tener un rol de staff para ser utilizado',
+  staff: 'Este comando requiere tener un rol de staff para ser utilizado',
   member: null
 }
 
@@ -16,30 +16,25 @@ export default {
     const command = client.slashCommands.get(interaction.commandName)
     if (!command) return
 
-    const allowed = await hasPermission(interaction, command.permission)
-    if (!allowed) {
-      const embed = new EmbedBuilder()
-        .setColor('Red')
-        .setDescription(
-          PERMISSION_MESSAGES[command.permission]
-          ?? 'No tienes permisos para utilizar este comando'
-        )
-      await interaction.reply({ embeds: [embed], ephemeral: true })
-      return
-    }
-
-    if (command.cooldown) {
-      const remaining = checkCooldown(interaction.commandName, interaction.user.id, command.cooldown)
-      if (remaining) {
+    try {
+      const allowed = await hasPermission(interaction, command.permission)
+      if (!allowed) {
         const embed = new EmbedBuilder()
-          .setColor('Yellow')
-          .setDescription(`Debes esperar **${remaining}s** para volver a utilizar este comando`)
+          .setColor('Red')
+          .setDescription(PERMISSION_MESSAGES[command.permission] ?? 'No tienes permisos para utilizar este comando')
         await interaction.reply({ embeds: [embed], ephemeral: true })
         return
       }
-    }
 
-    try {
+      if (command.cooldown) {
+        const remaining = checkCooldown(interaction.commandName, interaction.user.id, command.cooldown)
+        if (remaining) {
+          const embed = new EmbedBuilder().setColor('Yellow').setDescription(`Debes esperar **${remaining}s** para volver a utilizar este comando`)
+          await interaction.reply({ embeds: [embed], ephemeral: true })
+          return
+        }
+      }
+
       await command.execute(interaction, client)
     } catch (error) {
       logger.error('Slash command failed', {

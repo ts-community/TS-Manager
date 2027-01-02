@@ -1,6 +1,9 @@
-import { SlashCommandBuilder, EmbedBuilder, type ColorResolvable, type Guild as DiscordGuild } from 'discord.js'
+import { SlashCommandBuilder, EmbedBuilder, type ColorResolvable } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
 import Guild from '../../../models/Guild'
+import { clubRoleIssue } from '../../../services/roleSafety'
+import { actionOptionsError } from '../../../utils/commandActions'
+import { setGuildConfigCache } from '../../../services/guild'
 import { brawlStarsApiToken } from '../../../config/env'
 import { COUNTRIES, formatCountry, getCountryName } from '../../../config/countries'
 import {
@@ -39,7 +42,7 @@ async function getClubName(tag: string): Promise<string | null> {
     const response = await fetch(`https://api.brawlstars.com/v1/clubs/${encodeURIComponent(key)}`, {
       headers: {
         Authorization: `Bearer ${brawlStarsApiToken}`
-      }
+      }, signal: AbortSignal.timeout(8000)
     })
 
     const value = response.ok
@@ -78,22 +81,6 @@ async function resolveTargetTag(
   return found ? { tag: found.tag, notFoundName: false } : { tag: null, notFoundName: true }
 }
 
-function assignableRoles(guild: DiscordGuild, query: string) {
-  const me = guild.members.me
-  if (!me) return []
-
-  const highest = me.roles.highest.position
-  return guild.roles.cache
-    .filter(role =>
-      role.id !== guild.id &&
-      !role.managed &&
-      role.position < highest &&
-      (!query || role.name.toLowerCase().includes(query))
-    )
-    .sort((a, b) => b.position - a.position)
-    .first(25)
-}
-
 export default {
   data: new SlashCommandBuilder()
     .setName('clubes')
@@ -101,11 +88,12 @@ export default {
     .addStringOption(opt =>
       opt
         .setName('accion')
-        .setDescription('Qué hacer: agregar, remover o editar el país/rol')
+        .setDescription('Qué hacer (por defecto: ver)')
         .setRequired(false)
         .addChoices(
-          { name: 'agregar', value: 'agregar' },
-          { name: 'remover', value: 'remover' },
+          { name: 'ver', value: 'ver' },
+          { name: 'añadir', value: 'añadir' },
+          { name: 'quitar', value: 'quitar' },
           { name: 'editar', value: 'editar' }
         )
     )
@@ -132,12 +120,11 @@ export default {
         .setMaxLength(2)
         .setAutocomplete(true)
     )
-    .addStringOption(opt =>
+    .addRoleOption(opt =>
       opt
         .setName('rol')
-        .setDescription('Rol de Discord que representará a este club (autocompletado)')
+        .setDescription('Rol decorativo de Discord que representará a este club')
         .setRequired(false)
-        .setAutocomplete(true)
     ),
 
   async autocomplete(interaction) {
@@ -176,21 +163,12 @@ export default {
       return
     }
 
-    if (focused.name === 'rol') {
-      const roles = assignableRoles(guild, lower)
-      await interaction.respond(
-        roles.map(role => ({
-          name: `${ROLE_EMOJI} ${role.name}`.slice(0, 100),
-          value: role.id
-        }))
-      )
-      return
-    }
-
     if (focused.name === 'tag' || focused.name === 'nombre') {
-      const resolved = await Promise.all(
-        entries.map(async entry => ({ ...entry, name: await getClubName(entry.tag) }))
-      )
+      const resolved = entries.map(entry => {
+        const cached = clubNameCache.get(normalizeTag(entry.tag))
+        if (!cached || cached.expiresAt < Date.now()) void getClubName(entry.tag)
+        return { ...entry, name: cached?.value ?? null }
+      })
 
       const choices = resolved
         .filter(entry =>
@@ -225,6 +203,7 @@ export default {
       })
     }
 
+    await interaction.deferReply({ ephemeral: true })
     const config =
       await Guild.findOne({ guildId: guild.id }) ||
       await Guild.create({ guildId: guild.id })
@@ -247,7 +226,7 @@ export default {
 
       if (title) embed.setTitle(title)
 
-      return interaction.reply({
+      return interaction.editReply({
         embeds: [embed],
         allowedMentions: { parse: [] }
       })
@@ -263,7 +242,7 @@ export default {
           description: [
             `${CLUB_EMOJI} **No hay clubes configurados.**`,
             '',
-            '> Agrega el primero con `/clubes accion:agregar tag:#TU_TAG pais:ES`.',
+            '> Agrega el primero con `/clubes accion:añadir tag:#TU_TAG pais:ES`.',
             `-# ${PAIS_HINT}`
           ].join('\n'),
           title
@@ -329,34 +308,34 @@ export default {
       }
     }
 
-    const accion = interaction.options.getString('accion', false)
+    const selectedAction = interaction.options.getString('accion') ?? 'ver'
+    const accion = selectedAction === 'añadir' ? 'agregar' : selectedAction === 'quitar' ? 'remover' : selectedAction
     const tagInput = interaction.options.getString('tag', false)
     const nombreInput = interaction.options.getString('nombre', false)
     const paisInput = interaction.options.getString('pais', false)
-    const roleInput = interaction.options.getString('rol', false)
-    const roleOption = roleInput
-      ? guild.roles.cache.get(roleInput) ??
-        guild.roles.cache.find(role => role.name.toLowerCase() === roleInput.toLowerCase()) ??
-        await guild.roles.fetch(roleInput).catch(() => null)
-      : null
-
-    if (roleInput && !roleOption) {
-      return replyEmbed('Red', `❌ No encontré el rol \`${roleInput}\`. Elígelo del autocompletado o usa su ID.`)
+    const selectedRole = interaction.options.getRole('rol')
+    const roleOption = selectedRole ? await guild.roles.fetch(selectedRole.id) : null
+    if (selectedRole && !roleOption) return replyEmbed('Red', 'El rol seleccionado ya no existe.')
+    const allowed: Record<string, string[]> = { ver: [], agregar: ['tag', 'pais', 'rol'], remover: ['tag', 'nombre'], editar: ['tag', 'nombre', 'pais', 'rol'] }
+    if (!allowed[accion]) return replyEmbed('Red', 'Acción no válida.')
+    const optionsError = actionOptionsError(interaction.options.data, allowed[accion])
+    if (optionsError) return replyEmbed('Red', optionsError)
+    if (tagInput && nombreInput) return replyEmbed('Red', 'Selecciona el club con tag o con nombre, no ambos.')
+    if (roleOption) {
+      await guild.members.fetchMe()
+      const issue = clubRoleIssue(roleOption, guild, config.staffRoleIds)
+      if (issue) return replyEmbed('Red', issue)
     }
 
     // Sin parámetros: resumen de todos los clubes con sus propiedades.
-    if (!accion && !tagInput && !nombreInput && !paisInput && !roleOption) {
+    if (accion === 'ver') {
       const resumen = await buildResumen()
       return replyEmbed(resumen.color, resumen.description, resumen.title)
     }
 
-    if (!accion) {
-      return replyEmbed('Red', 'ℹ️ Indica la acción: `accion:agregar`, `accion:remover` o `accion:editar`.\nSin parámetros muestra el resumen de clubes.')
-    }
-
     if (accion === 'agregar') {
       if (!tagInput?.trim()) {
-        return replyEmbed('Red', '❌ Te falta el `tag` del club. Ejemplo: `/clubes accion:agregar tag:#2ABC123 pais:ES`.')
+        return replyEmbed('Red', '❌ Te falta el `tag` del club. Ejemplo: `/clubes accion:añadir tag:#2ABC123 pais:ES`.')
       }
 
       if (paisInput !== null && !isValidCountryCode(paisInput)) {
@@ -372,16 +351,17 @@ export default {
       }
 
       const clubName = await getClubName(tag)
-      const role = clubName
+      const role = roleOption ?? (clubName
         ? await ensureClubRole(guild, clubName, entries.map(e => e.roleId))
-        : null
+        : null)
 
       config.clubTags.push({ tag, countryCode, roleId: role?.id ?? null })
       config.markModified('clubTags')
       await config.save()
+      setGuildConfigCache(config)
 
       const roleNote = role
-        ? ` Se creó el rol ${role}.`
+        ? ` Rol asociado: ${role}.`
         : clubName
           ? ' No se pudo crear el rol del club; asígnalo manualmente con `/clubes accion:editar`.'
           : ' Añade el rol del club con `/clubes accion:editar`.'
@@ -398,7 +378,7 @@ export default {
       }
 
       if (!tag) {
-        return replyEmbed('Red', '❌ Te falta el club. Indica `tag:#TU_TAG` o `nombre:Nombre del club`. Ejemplo: `/clubes accion:remover tag:#2ABC123`.')
+        return replyEmbed('Red', '❌ Te falta el club. Indica `tag:#TU_TAG` o `nombre:Nombre del club`. Ejemplo: `/clubes accion:quitar tag:#2ABC123`.')
       }
 
       if (!entries.some(e => e.tag === tag)) {
@@ -410,6 +390,7 @@ export default {
         .map(e => ({ tag: e.tag, countryCode: e.countryCode, roleId: e.roleId }))
       config.markModified('clubTags')
       await config.save()
+      setGuildConfigCache(config)
 
       return replyEmbed('Red', `🗑️ ${tag} eliminado de los clubes.`)
     }
@@ -437,7 +418,7 @@ export default {
       const existing = entries.find(e => e.tag === tag)
 
       if (!existing) {
-        return replyEmbed('Red', `❌ ${tag} no está configurado. Agrégalo primero con \`/clubes accion:agregar tag:${tag}\`.`)
+        return replyEmbed('Red', `❌ ${tag} no está configurado. Agrégalo primero con \`/clubes accion:añadir tag:${tag}\`.`)
       }
 
       const countryCode = paisInput ? normalizeCountryCode(paisInput) : existing.countryCode
@@ -450,6 +431,7 @@ export default {
       )
       config.markModified('clubTags')
       await config.save()
+      setGuildConfigCache(config)
 
       const clubName = await getClubName(tag)
       const changes: string[] = []
@@ -460,6 +442,6 @@ export default {
       return replyEmbed('Green', `✏️ ${formatClubDisplay(clubName, tag, countryCode)} actualizado: ${changes.join(' y ')}.`)
     }
 
-    return replyEmbed('Red', '❌ Acción no válida. Usa `accion:agregar`, `accion:remover` o `accion:editar`. Sin parámetros muestra el resumen de clubes.')
+    return replyEmbed('Red', '❌ Acción no válida. Usa `accion:añadir`, `accion:quitar` o `accion:editar`. Sin parámetros muestra el resumen de clubes.')
   }
 } satisfies SlashCommand

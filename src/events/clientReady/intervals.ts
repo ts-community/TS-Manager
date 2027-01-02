@@ -18,6 +18,7 @@ import {
 import { runChannelPurges } from '../../services/purge'
 import { checkBumpReminders } from '../../services/bumps'
 import { scanNextTagMember } from '../../services/tagRole'
+import { syncBoosters } from '../../services/boosters'
 
 import { scheduleReverify } from '../../services/verification'
 
@@ -45,6 +46,7 @@ export default {
     ], MINUTE)
 
     runInterval([
+      async () => { await syncBoosters(client) },
       refreshBrawlStarsEmbed.bind(null, client),
       refreshClubTemplate.bind(null, client)
     ], 15 * MINUTE)

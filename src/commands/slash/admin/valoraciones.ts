@@ -16,15 +16,21 @@ export default {
       })
     }
 
-    const reviews = await Review.find({ guildId: interaction.guild.id }).sort({ createdAt: -1 }).lean()
-    if (reviews.length === 0) {
-      return interaction.reply({
+    await interaction.deferReply({ ephemeral: true })
+    const [stats, reviews] = await Promise.all([
+      Review.aggregate<{ total: number; average: number }>([
+        { $match: { guildId: interaction.guild.id } },
+        { $group: { _id: null, total: { $sum: 1 }, average: { $avg: '$rating' } } }
+      ]),
+      Review.find({ guildId: interaction.guild.id }).sort({ createdAt: -1 }).limit(5).lean()
+    ])
+    if (!stats[0]?.total) {
+      return interaction.editReply({
         content: 'Aún no se han registrado valoraciones.',
-        ephemeral: true
       })
     }
 
-    const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    const { average, total } = stats[0]
     const lines = reviews.slice(0, 5).map(review => {
       const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)
       const comment = review.comment ? ` ${review.comment.slice(0, 200)}` : ''
@@ -34,7 +40,7 @@ export default {
     const embed = new EmbedBuilder()
       .setColor('#FEE75C')
       .setTitle('Valoraciones del servicio')
-      .setDescription(`★ ${average.toFixed(1)}. ${reviews.length} valoraciones.\n\n${lines.join('\n')}`)
-    return interaction.reply({ embeds: [embed], ephemeral: true })
+      .setDescription(`★ ${average.toFixed(1)}. ${total} valoraciones.\n\n${lines.join('\n')}`)
+    return interaction.editReply({ embeds: [embed] })
   }
 } satisfies SlashCommand

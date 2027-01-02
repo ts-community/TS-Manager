@@ -228,7 +228,15 @@ type UI=ButtonInteraction|ChatInputCommandInteraction|StringSelectMenuInteractio
 type Draft={_id:string;actor:string;primaryId:string|null;backupIds:string[];weekday:number;localDay:string;scope:string;revision:number;action:string;expiresAt:Date}
 const drafts=()=>mongoose.connection.db!.collection<Draft>('staff_survey_drafts')
 const btn=(customId:string,text:string,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId(customId).setLabel(text).setStyle(style)
-const send=(i:UI,content:string,components:any[]=[])=>i.reply({content,components,flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}})
+const updateActions=['primary','backups','first','save']
+const send=(i:UI,content:string,components:any[]=[])=>{
+  const payload={content,components,allowedMentions:{parse:[] as never[]}}
+  if(i.deferred||i.replied){
+    if(i.isMessageComponent()&&updateActions.includes(i.customId.split(':')[1]))return i.followUp({...payload,flags:MessageFlags.Ephemeral})
+    return i.editReply(payload)
+  }
+  return i.reply({...payload,flags:MessageFlags.Ephemeral})
+}
 async function draftCard(i:UI,d:Draft,w:Week) {
   const code='staff-survey:', buttons=new ActionRowBuilder<ButtonBuilder>().addComponents(btn(code+'save:'+d._id,'Confirmar',ButtonStyle.Primary))
   const components:any[]=[]
@@ -241,13 +249,15 @@ async function draftCard(i:UI,d:Draft,w:Week) {
   }
   components.push(buttons)
   const text=(d.action==='cancel'?'Cancelar · ':'Reparto · ')+(d.scope==='template'?'Todos los '+weekdays[d.weekday-1].toLowerCase():'Solo esta semana · '+d.localDay)+'\nTitular · '+display(w,d.primaryId)+'\nRefuerzos · '+(d.backupIds.map(id=>display(w,id)).join(' → ')||'Sin refuerzos')
-  if(i.isMessageComponent())return i.update({content:text,components,allowedMentions:{parse:[]}})
+  if(i.isMessageComponent())return i.editReply({content:text,components,allowedMentions:{parse:[]}})
   return send(i,text,components)
 }
 export async function surveysInteraction(i:UI) {
+  const parts=i.isChatInputCommand()?[]:i.customId.split(':')
+  if(i.isMessageComponent()&&updateActions.includes(parts[1]))await i.deferUpdate()
+  else await i.deferReply({flags:MessageFlags.Ephemeral})
   const rank=await staffRank(i)
   if(!rank.staff)return send(i,'Se requiere un rol de staff de TS.')
-  const parts=i.isChatInputCommand()?[]:i.customId.split(':')
   const op=i.isChatInputCommand()?i.options.getSubcommand():parts[1]
   const w=await staffApi<Week>(i.user.id,'surveys')
   if(['mine','week','semana','mis-turnos'].includes(op)){
@@ -271,6 +281,9 @@ export async function surveysInteraction(i:UI) {
   if(!rank.instructor)return send(i,'Se requiere Instructor o superior.')
   if(i.isChatInputCommand()){
     const weekday=i.options.getInteger('dia',true), s=w.items.find(day=>day.weekday===weekday)!
+    if(!s)return send(i,'Ese día no está disponible en el reparto actual.')
+    const selected=i.options.getUser('titular')
+    if(selected&&!w.members.some(member=>member.id===selected.id))return send(i,'El titular debe ser un miembro del equipo.')
     const scope=op==='asignar'?'template':i.options.getString('alcance',true)
     const source=scope==='template'?w.templates.find(r=>r.weekday===weekday):s
     const d:Draft={_id:randomUUID(),actor:i.user.id,weekday,scope,localDay:s.localDay,action:op==='cancelar'?'cancel':'assign',
@@ -286,7 +299,7 @@ export async function surveysInteraction(i:UI) {
     const value=d.action==='cancel'?{primaryId:null,backupIds:[]}:{primaryId:d.primaryId,backupIds:d.backupIds}
     await staffApi(i.user.id,template?'surveys/templates/'+d.weekday:'surveys/'+d.localDay+'/'+d.action,{...value,revision:d.revision},template?'PUT':'POST')
     await drafts().deleteOne({_id:d._id})
-    return i.update({content:'Reparto actualizado. '+(w.sync?.url||'El cartel está pendiente de sincronización.'),components:[]})
+    return i.editReply({content:'Reparto actualizado. '+(w.sync?.url||'El cartel está pendiente de sincronización.'),components:[]})
   }
   if(!i.isAnySelectMenu())return
   if(op==='primary')d.primaryId=i.values[0]

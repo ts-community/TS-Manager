@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Collection, type ChatInputCommandInteraction } from 'discord.js'
 import { staffChannels } from '../src/config/staffChannels'
+import { interactionOptions } from './interactionOptions'
 
 Object.assign(process.env, {
   TOKEN: 'fixture', MONGO_URL: 'mongodb://127.0.0.1:37191',
@@ -26,8 +27,8 @@ for (const adding of [true, false]) {
     let replied = false
     const interaction = {
       guild: { id: staffChannels.guild },
-      options: { getSubcommand: () => adding ? 'añadir-rol' : 'remover-rol', getRole: () => role },
-      reply: async () => { replied = true }
+      options: interactionOptions({ accion: adding ? 'añadir' : 'quitar', rol: role }),
+      deferReply: async () => {}, editReply: async () => { replied = true }
     } as unknown as ChatInputCommandInteraction
 
     await command.execute(interaction)

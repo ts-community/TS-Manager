@@ -3,9 +3,11 @@ import { PermissionFlagsBits, GuildMember } from 'discord.js'
 import type { GuildMember as GuildMemberType, ChatInputCommandInteraction } from 'discord.js'
 import type { CommandPermission } from '../types/commands'
 import { getGuildConfig } from './guild'
+import { guildId } from '../config/env'
 
 export interface PermissionContext {
   member: GuildMemberType | ChatInputCommandInteraction['member']
+  guild?: { id: string } | null
 }
 
 export async function hasPermission(
@@ -34,17 +36,19 @@ export async function hasPermission(
 
   if (permission === 'staff') {
     const config = await getGuildConfig()
+    const serverId = member instanceof GuildMember ? member.guild.id : context.guild?.id ?? guildId
+    const roleIds = config.staffRoleIds.filter(id => id !== serverId && id !== guildId)
 
     if (config.staffRoleIds.length === 0) return false
 
     if (member instanceof GuildMember) {
       return member.roles.cache.some(role =>
-        config.staffRoleIds.includes(role.id)
+        roleIds.includes(role.id)
       )
     }
 
     return member.roles.some(roleId =>
-      config.staffRoleIds.includes(roleId)
+      roleIds.includes(roleId)
     )
   }
 
@@ -73,6 +77,6 @@ export async function staffRank(context: { guild: GuildMemberType['guild'] | nul
   if (guild?.id !== staffChannels.guild) return { staff: false, instructor: false }
   const [member, roles, config] = await Promise.all([guild.members.fetch({ user: context.user.id, force: true }), guild.roles.fetch(), getGuildConfig()])
   const floor = roles.get(process.env.PANEL_MIN_ROLE_ID || '1202685031219200040')
-  const assigned = member.roles.cache.filter(role => config.staffRoleIds.includes(role.id))
+  const assigned = member.roles.cache.filter(role => role.id !== guild.id && config.staffRoleIds.includes(role.id))
   return { staff: !member.user.bot && assigned.size > 0, instructor: !member.user.bot && !!floor && assigned.some(role => role.comparePositionTo(floor) >= 0) }
 }

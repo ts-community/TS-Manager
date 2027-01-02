@@ -7,6 +7,5 @@ const scope=(s:SlashCommandSubcommandBuilder)=>day(s).addStringOption(o=>o.setNa
 export default {data:new SlashCommandBuilder().setName('encuestas').setDescription('Reparto semanal del equipo')
   .addSubcommand(s=>s.setName('mis-turnos').setDescription('Staff · consulta privada de tus turnos'))
   .addSubcommand(s=>s.setName('semana').setDescription('Staff · ver el reparto completo'))
-  .addSubcommand(s=>day(s.setName('asignar').setDescription('Instructor · asignar un día y ordenar sus refuerzos')).addUserOption(o=>o.setName('titular').setDescription('Titular recurrente').setRequired(true)))
-  .addSubcommand(s=>scope(s.setName('editar').setDescription('Instructor · editar el reparto')))
+  .addSubcommand(s=>scope(s.setName('editar').setDescription('Instructor · editar el reparto')).addUserOption(o=>o.setName('titular').setDescription('Nuevo titular (opcional)')))
   .addSubcommand(s=>scope(s.setName('cancelar').setDescription('Instructor · cancelar un día'))),execute:surveysInteraction} satisfies SlashCommand

@@ -82,3 +82,18 @@ export function formatSpainDate(date: Date): string {
   const parts = getSpainParts(date)
   return `${String(parts.day).padStart(2, '0')}/${String(parts.month).padStart(2, '0')}/${parts.year}`
 }
+
+/** Entrada breve para comandos; rechaza fechas inexistentes y saltos de hora de verano. */
+export function parseSpainDateTime(date: string, time: string): Date {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date.trim())
+  const clock = /^(\d{2}):(\d{2})$/.exec(time.trim())
+  if (!match || !clock) throw new Error('Usa fecha DD/MM/AAAA y hora HH:mm (España).')
+  const [, dayText, monthText, yearText] = match
+  const [, hourText, minuteText] = clock
+  const [day, month, year, hour, minute] = [dayText, monthText, yearText, hourText, minuteText].map(Number)
+  if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) throw new Error('La fecha o la hora no es válida.')
+  const result = spainDateToUtc(year, month, day, hour, minute)
+  const parts = getSpainParts(result)
+  if (parts.year !== year || parts.month !== month || parts.day !== day || parts.hour !== hour || parts.minute !== minute) throw new Error('Esa fecha u hora no existe en España.')
+  return result
+}

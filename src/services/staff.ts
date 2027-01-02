@@ -248,6 +248,7 @@ export async function correctAbsence(i:ButtonInteraction|ModalSubmitInteraction)
 
 export async function readNotes(i:ChatInputCommandInteraction|ButtonInteraction,member:string,cursor=''){
   await i.deferReply({flags:MessageFlags.Ephemeral})
+  if(!(await staffRank(i)).staff)return i.editReply('Se requiere un rol de staff de TS.')
   const page=await staffApi<{items:{actor:string;at:string;text:string}[];next?:string}>(i.user.id,'tracking/members/'+member+'/notes?limit=2&cursor='+encodeURIComponent(cursor))
   const row=new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Abrir ficha').setURL('https://panel.tscommunity.es/seguimiento?miembro='+member))
   if(page.next)row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Secondary).setLabel('Anteriores').setCustomId('staff-notes:'+member+':'+page.next))

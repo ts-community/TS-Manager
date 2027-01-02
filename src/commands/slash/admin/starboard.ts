@@ -1,9 +1,10 @@
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
+import { centralizeCommand } from '../../../utils/commandActions'
 import { getGuildConfig } from '../../../services/guild'
 import { DEFAULT_STARBOARD_THRESHOLD, STARBOARD_CHANNEL_ID, setStarboardThreshold } from '../../../services/starboard'
 
-export default {
+export default centralizeCommand({
   data: new SlashCommandBuilder()
     .setName('starboard')
     .setDescription('Configurar el starboard')
@@ -33,6 +34,7 @@ export default {
       })
     }
 
+    await interaction.deferReply({ ephemeral: true })
     const sub = interaction.options.getSubcommand()
 
     const replyEmbed = (color: 'Red' | 'Green' | 'Blue', description: string, title: string | null = null) => {
@@ -42,7 +44,7 @@ export default {
 
       if (title) embed.setTitle(title)
 
-      return interaction.reply({ embeds: [embed] })
+      return interaction.editReply({ embeds: [embed] })
     }
 
     if (sub === 'configurar') {
@@ -64,4 +66,4 @@ export default {
       )
     }
   }
-} satisfies SlashCommand
+} satisfies SlashCommand, { defaultAction: 'ver' })

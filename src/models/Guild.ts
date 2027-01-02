@@ -26,6 +26,7 @@ export interface GuildConfig {
   tournamentPanelChannelId: string | null
   tournamentPanelMessageId: string | null
   tournamentPanelHash: string | null
+  boosterDoubleRoleId: string | null
 }
 
 const purgeChannelSchema = new mongoose.Schema<PurgeChannelConfig>({
@@ -46,7 +47,8 @@ const guildSchema = new mongoose.Schema<GuildConfig>({
   verificationPanelMessageId: { type: String, default: null },
   tournamentPanelChannelId: { type: String, default: null },
   tournamentPanelMessageId: { type: String, default: null },
-  tournamentPanelHash: { type: String, default: null }
+  tournamentPanelHash: { type: String, default: null },
+  boosterDoubleRoleId: { type: String, default: null }
 })
 
 export type GuildDocument = mongoose.HydratedDocument<GuildConfig>

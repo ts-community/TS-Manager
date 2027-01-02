@@ -907,71 +907,68 @@ function closeConfirmContainer(): ContainerBuilder {
 }
 
 export async function requestServiceTicketClose(interaction: ButtonInteraction | ChatInputCommandInteraction): Promise<void> {
+  await interaction.deferReply({ ephemeral: true })
   const channel = interaction.channel
   if (!channel || !('delete' in channel)) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un ticket.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un ticket.' })
     return
   }
 
   if (!interaction.guild) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un servidor.' })
     return
   }
 
   if (!await isTicketStaff(interaction)) {
-    await interaction.reply({ content: 'Esta acción está reservada a los administradores del servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Esta acción está reservada a los administradores del servidor.' })
     return
   }
 
   const ticket = await findOpenTicket(interaction.guild.id, channel.id)
   if (!ticket) {
-    await interaction.reply({ content: 'Este ticket no está registrado como abierto.', ephemeral: true })
+    await interaction.editReply({ content: 'Este ticket no está registrado como abierto.' })
     return
   }
 
   if (pendingClose.has(channel.id)) {
-    await interaction.reply({ content: 'Ya existe una solicitud de cierre pendiente.', ephemeral: true })
+    await interaction.editReply({ content: 'Ya existe una solicitud de cierre pendiente.' })
     return
   }
 
   if (!('send' in channel) || !('messages' in channel)) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un ticket.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un ticket.' })
     return
   }
 
-  const pendingId = pendingClose.get(channel.id)
-  if (pendingId) {
-    const pendingMessage = await channel.messages.fetch(pendingId).catch(() => null)
-    if (pendingMessage) {
-      await interaction.reply({ content: 'Ya existe una solicitud de cierre pendiente.', ephemeral: true })
-      return
-    }
-    pendingClose.delete(channel.id)
+  const reservation = `pending:${interaction.id}`
+  pendingClose.set(channel.id, reservation)
+  let confirmMessage
+  try {
+    confirmMessage = await channel.send({ flags: MessageFlags.IsComponentsV2, components: [closeConfirmContainer()] })
+  } catch (error) {
+    if (pendingClose.get(channel.id) === reservation) pendingClose.delete(channel.id)
+    throw error
   }
-
-  const confirmMessage = await channel.send({
-    flags: MessageFlags.IsComponentsV2,
-    components: [closeConfirmContainer()]
-  })
   pendingClose.set(channel.id, confirmMessage.id)
-  setTimeout(() => pendingClose.delete(channel.id), 30_000)
-  await interaction.reply({ content: 'Se ha enviado la solicitud de cierre al canal.', ephemeral: true })
+  setTimeout(() => { if (pendingClose.get(channel.id) === confirmMessage.id) pendingClose.delete(channel.id) }, 30_000).unref?.()
+  await interaction.editReply({ content: 'Se ha enviado la solicitud de cierre al canal.' })
 }
 
 export async function confirmServiceTicketClose(interaction: ButtonInteraction): Promise<void> {
+  await interaction.deferReply({ ephemeral: true })
   const channel = interaction.channel
   if (!channel || !('delete' in channel)) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un ticket.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un ticket.' })
     return
   }
 
   if (!interaction.guild) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un servidor.' })
     return
   }
 
   if (!await isTicketStaff(interaction)) {
-    await interaction.reply({ content: 'Esta acción está reservada a los administradores del servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Esta acción está reservada a los administradores del servidor.' })
     return
   }
 
@@ -979,44 +976,48 @@ export async function confirmServiceTicketClose(interaction: ButtonInteraction):
   if (!ticket) {
     pendingClose.delete(channel.id)
     await interaction.message.delete().catch(() => null)
-    await interaction.reply({ content: 'Este ticket no está registrado como abierto.', ephemeral: true })
+    await interaction.editReply({ content: 'Este ticket no está registrado como abierto.' })
     return
   }
+
+  if(pendingClose.get(channel.id)!==interaction.message.id){await interaction.editReply('La solicitud ha caducado. Vuelve a solicitar el cierre.');return}
+  pendingClose.delete(channel.id)
 
   ticket.status = 'cerrado'
   ticket.closedAt = new Date()
   ticket.closedBy = interaction.user.id
   await ticket.save()
-  pendingClose.delete(channel.id)
 
   if (channel.isTextBased()) {
     await sendTicketTranscript(interaction.client, ticket, channel).catch(() => null)
   }
 
-  await interaction.reply({ content: 'El ticket se cerrará en unos instantes.', ephemeral: true })
+  await interaction.editReply({ content: 'El ticket se cerrará en unos instantes.' })
   await channel.delete(`Ticket cerrado por ${interaction.user.tag}`)
 }
 
 export async function cancelServiceTicketClose(interaction: ButtonInteraction): Promise<void> {
+  await interaction.deferReply({ ephemeral: true })
   const channel = interaction.channel
   if (!channel || !('delete' in channel)) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un ticket.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un ticket.' })
     return
   }
 
   if (!interaction.guild) {
-    await interaction.reply({ content: 'Este botón solo puede utilizarse dentro de un servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Este botón solo puede utilizarse dentro de un servidor.' })
     return
   }
 
   if (!await isTicketStaff(interaction)) {
-    await interaction.reply({ content: 'Esta acción está reservada a los administradores del servidor.', ephemeral: true })
+    await interaction.editReply({ content: 'Esta acción está reservada a los administradores del servidor.' })
     return
   }
 
+  if(pendingClose.get(channel.id)!==interaction.message.id){await interaction.editReply('La solicitud ya no está activa.');return}
   pendingClose.delete(channel.id)
   await interaction.message.delete().catch(() => null)
-  await interaction.reply({ content: 'El cierre del ticket ha sido cancelado.', ephemeral: true })
+  await interaction.editReply({ content: 'El cierre del ticket ha sido cancelado.' })
 }
 
 export async function closeServiceTicket(interaction: ButtonInteraction): Promise<void> {

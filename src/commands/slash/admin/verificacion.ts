@@ -9,6 +9,7 @@ import {
   verifyMember
 } from '../../../services/verification'
 import logger from '../../../utils/logger'
+import { actionOptionsError } from '../../../utils/commandActions'
 
 const ACCENT = 0x3b82f6
 
@@ -22,7 +23,7 @@ export default {
         .setDescription('Qué hacer')
         .setRequired(false)
         .addChoices(
-          { name: 'resumen', value: 'resumen' },
+          { name: 'ver', value: 'ver' },
           { name: 'publicar-panel', value: 'publicar-panel' },
           { name: 'cambiar-tag', value: 'cambiar-tag' },
           { name: 'desverificar', value: 'desverificar' }
@@ -49,7 +50,12 @@ export default {
       return
     }
 
-    const accion = interaction.options.getString('accion', false) ?? 'resumen'
+    const selectedAction = interaction.options.getString('accion') ?? 'ver'
+    const accion = selectedAction === 'ver' ? 'resumen' : selectedAction
+    const allowed: Record<string, string[]> = { resumen: [], 'publicar-panel': [], 'cambiar-tag': ['usuario', 'tag'], desverificar: ['usuario'] }
+    const required: Record<string, string[]> = { 'cambiar-tag': ['usuario', 'tag'], desverificar: ['usuario'] }
+    const optionsError = allowed[accion] ? actionOptionsError(interaction.options.data, allowed[accion], required[accion]) : 'Acción no válida.'
+    if (optionsError) return interaction.reply({ content: optionsError, ephemeral: true })
 
     if (accion === 'resumen') {
       await interaction.deferReply()
@@ -115,14 +121,13 @@ export default {
         return
       }
 
-      const member = await guild.members.fetch(user.id).catch(() => null)
+      await interaction.deferReply({ ephemeral: true })
+      const member = await guild.members.fetch(user.id).catch(error => { if (error.code === 10007) return null; throw error })
 
       if (!member) {
-        await interaction.reply({ content: 'Ese usuario no está en el servidor.', ephemeral: true })
+        await interaction.editReply({ content: 'Ese usuario no está en el servidor.' })
         return
       }
-
-      await interaction.deferReply({ ephemeral: true })
 
       try {
         const result = await verifyMember(guild, member, tag, interaction.user.id)
@@ -168,14 +173,13 @@ export default {
       return
     }
 
-    const member = await guild.members.fetch(user.id).catch(() => null)
+    await interaction.deferReply({ ephemeral: true })
+    const member = await guild.members.fetch(user.id).catch(error => { if (error.code === 10007) return null; throw error })
 
     if (!member) {
-      await interaction.reply({ content: 'Ese usuario no está en el servidor.', ephemeral: true })
+      await interaction.editReply({ content: 'Ese usuario no está en el servidor.' })
       return
     }
-
-    await interaction.deferReply({ ephemeral: true })
 
     try {
       const { hadRecord, previousTag, previousName } = await unverifyMember(guild, member, interaction.user.id)

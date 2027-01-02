@@ -30,6 +30,7 @@ import {
 } from 'discord.js'
 import type { SlashCommand } from '../../../types/commands'
 import Asociacion from '../../../models/Asociacion'
+import type { AsociacionDocument } from '../../../models/Asociacion'
 
 const STAFF_MENU_ID = 'asoc-select-staff'
 const ASOCIACION_MENU_ID = 'asoc-select-asociacion'
@@ -90,7 +91,7 @@ export default {
     .setDescription('Gestión de asociaciones')
     .addSubcommand(sub =>
       sub
-        .setName('mostrar')
+        .setName('ver')
         .setDescription('Muestra la información de una asociación o de las que gestiona un staff')
         .addStringOption(o =>
           o
@@ -99,18 +100,18 @@ export default {
             .setRequired(false)
             .setAutocomplete(true)
         )
-        .addUserOption(o => o.setName('staff').setDescription('Ver las asociaciones gestionadas por este staff').setRequired(false))
+        .addUserOption(o => o.setName('encargado').setDescription('Ver las asociaciones gestionadas por este staff').setRequired(false))
     )
     .addSubcommand(sub =>
       sub
         .setName('crear')
         .setDescription('Crea una asociación nueva o adosa un canal ya existente')
         .addUserOption(o => o.setName('representante').setDescription('Representante de la asociación').setRequired(true))
-        .addIntegerOption(o => o.setName('tiempo-renovacion').setDescription('Días entre renovaciones').setMinValue(1).setMaxValue(365).setRequired(true))
+        .addIntegerOption(o => o.setName('dias').setDescription('Días entre renovaciones').setMinValue(1).setMaxValue(365).setRequired(true))
         .addStringOption(o => o.setName('emoji').setDescription('Emoji del canal nuevo (formato 「emoji」nombre-a-nombre)'))
-        .addStringOption(o => o.setName('nombre').setDescription('Nombre de la asociación, con mayúsculas correctas'))
+        .addStringOption(o => o.setName('nombre').setDescription('Nombre de la asociación, con mayúsculas correctas').setMinLength(1).setMaxLength(64))
         .addChannelOption(o => o.setName('canal').setDescription('Canal ya existente (si no se crea uno nuevo)').addChannelTypes(ChannelType.GuildText))
-        .addUserOption(o => o.setName('staff-encargado').setDescription('Miembro del staff encargado de esta asociación (por defecto: tú)'))
+        .addUserOption(o => o.setName('encargado').setDescription('Miembro del staff encargado de esta asociación (por defecto: tú)'))
     )
     .addSubcommand(sub =>
       sub
@@ -118,24 +119,24 @@ export default {
         .setDescription('Edita los campos de una asociación')
         .addStringOption(o =>
           o
-            .setName('nombre')
+            .setName('asociacion')
             .setDescription('Asociación a editar')
             .setRequired(true)
             .setAutocomplete(true)
         )
-        .addStringOption(o => o.setName('nuevo-nombre').setDescription('Nuevo nombre de la asociación, con mayúsculas correctas').setMaxLength(64))
-        .addUserOption(o => o.setName('nuevo-representante').setDescription('Nuevo representante de la asociación'))
-        .addUserOption(o => o.setName('nuevo-encargado').setDescription('Nuevo miembro del staff encargado de la asociación'))
-        .addIntegerOption(o => o.setName('nueva-duracion').setDescription('Nueva frecuencia de renovación, en días').setMinValue(1).setMaxValue(365))
-        .addChannelOption(o => o.setName('nuevo-canal').setDescription('Nuevo canal de la asociación').addChannelTypes(ChannelType.GuildText))
+        .addStringOption(o => o.setName('nombre').setDescription('Nuevo nombre de la asociación, con mayúsculas correctas').setMinLength(1).setMaxLength(64))
+        .addUserOption(o => o.setName('representante').setDescription('Nuevo representante de la asociación'))
+        .addUserOption(o => o.setName('encargado').setDescription('Nuevo miembro del staff encargado de la asociación'))
+        .addIntegerOption(o => o.setName('dias').setDescription('Nueva frecuencia de renovación, en días').setMinValue(1).setMaxValue(365))
+        .addChannelOption(o => o.setName('canal').setDescription('Nuevo canal de la asociación').addChannelTypes(ChannelType.GuildText))
     )
     .addSubcommand(sub =>
       sub
-        .setName('eliminar')
-        .setDescription('Elimina una asociación de la lista')
+        .setName('quitar')
+        .setDescription('Retira el registro de una asociación, conservando el canal')
         .addStringOption(o =>
           o
-            .setName('nombre')
+            .setName('asociacion')
             .setDescription('Asociación a eliminar')
             .setRequired(true)
             .setAutocomplete(true)
@@ -144,7 +145,7 @@ export default {
 
   async autocomplete(interaction) {
     const rank=await staffRank(interaction)
-    if(!rank.staff || interaction.options.getSubcommand()!=='mostrar' && !rank.instructor) return interaction.respond([])
+    if(!rank.staff || interaction.options.getSubcommand()!=='ver' && !rank.instructor) return interaction.respond([])
     const focused = interaction.options.getFocused(true)
     const search = String(focused.value).toLowerCase()
     const asociaciones = await Asociacion.find().sort({ servidor: 1 })
@@ -170,18 +171,19 @@ export default {
 
     const sub = interaction.options.getSubcommand()
 
+    await interaction.deferReply({ ephemeral: true })
     const rank=await staffRank(interaction), manage=rank.instructor
-    if(!rank.staff || sub!=='mostrar' && !manage) return interaction.reply({content:'Permiso insuficiente en TS.',ephemeral:true})
-    await interaction.deferReply()
+    if(!rank.staff || sub!=='ver' && !manage) return interaction.editReply({content:'Permiso insuficiente en TS.'})
 
     const reply = async (content: string) => {
       await interaction.editReply({ content })
     }
 
-    /* ------------------- mostrar ------------------- */
-    if (sub === 'mostrar') {
+    /* ------------------- ver ------------------- */
+    if (sub === 'ver') {
       const asociacionParam = interaction.options.getString('asociacion')
-      const staffUser = interaction.options.getUser('staff')
+      const staffUser = interaction.options.getUser('encargado')
+      if (asociacionParam && staffUser) return reply('Elige una asociación o un encargado, no ambos.')
 
       if (asociacionParam) {
         const asociacion = await findAsociacion(asociacionParam)
@@ -216,15 +218,20 @@ export default {
       const nombreRaw = interaction.options.getString('nombre')?.trim()
       const nombreOpt = nombreRaw ? capitalizeName(nombreRaw) : null
       const representante = interaction.options.getUser('representante', true)
-      const dias = interaction.options.getInteger('tiempo-renovacion', true)
-      const staffEncargadoId = interaction.options.getUser('staff-encargado')?.id ?? interaction.user.id
+      const dias = interaction.options.getInteger('dias', true)
+      const staffEncargadoId = interaction.options.getUser('encargado')?.id ?? interaction.user.id
+      if (representante.bot) return reply('El representante debe ser una persona.')
+      if (!(await staffRank({ guild: interaction.guild, user: { id: staffEncargadoId } })).staff) return reply('El encargado debe ser un miembro del staff registrado.')
 
       let canal = canalOpt
-      let servidorDisplay = ''
+      const servidorDisplay = nombreOpt ?? (canal ? titleFromChannelName(canal.name ?? '') : '')
+      if (!servidorDisplay) return reply('Indica el nombre de la asociación.')
+      if (await Asociacion.findOne(servidorFilter(servidorDisplay))) return reply(`Ya existe una asociación guardada con el nombre "${servidorDisplay}".`)
+      if (canal && await Asociacion.exists({ canalId: canal.id })) return reply('Ese canal ya está vinculado a otra asociación.')
+      let createdChannel: import('discord.js').TextChannel | null = null
 
       if (canal) {
         // Usamos un canal ya existente
-        servidorDisplay = nombreOpt ?? titleFromChannelName(canal.name ?? '')
       } else {
         // Creamos un canal nuevo con el formato 「emoji」nombre-con-guiones
         if (!emoji || !nombreOpt) {
@@ -235,27 +242,27 @@ export default {
           return reply('No se encontró la categoría de asociaciones configurada.')
         }
 
-        servidorDisplay = nombreOpt
         const channelName = `「${emoji}」${toChannelSlug(servidorDisplay)}`
         const created = await interaction.guild.channels.create({
           name: channelName,
           type: ChannelType.GuildText,
           parent: category.id
         })
-        await created.lockPermissions()
+        createdChannel = created
+        try { await created.lockPermissions() } catch (error) {
+          await created.delete('No se pudieron aplicar permisos de la asociación').catch(() => {})
+          throw error
+        }
         canal = created
-      }
-
-      const duplicada = await Asociacion.findOne(servidorFilter(servidorDisplay))
-      if (duplicada) {
-        return reply(`Ya existe una asociación guardada con el nombre "${servidorDisplay}".`)
       }
 
       // Canal vacío: la renovación cuenta desde ahora, pero lastRenovationDate se deja
       // fuera del cooldown de plantillas para que el primer mensaje reciba la plantilla
       const lastMessage = await getLastMessageDate(canal)
       const lastMessageDate = lastMessage ?? new Date()
-      const asociacion = await Asociacion.create({
+      let asociacion: AsociacionDocument
+      try {
+      asociacion = await Asociacion.create({
         servidor: servidorDisplay,
         representanteId: representante.id,
         renovacionDias: dias,
@@ -264,6 +271,10 @@ export default {
         lastRenovationDate: lastMessage ?? new Date(Date.now() - 10 * 60 * 1000),
         nextRenovationDate: addDays(lastMessageDate, dias)
       })
+      } catch (error) {
+        if (createdChannel) await createdChannel.delete('No se pudo guardar la asociación').catch(cleanup => console.error('Canal de asociación pendiente de borrar:', createdChannel!.id, cleanup))
+        throw error
+      }
 
       await recordContribution(interaction.guild, interaction.user.id, 'associations', asociacion.id, Date.now(), { responsibleId:staffEncargadoId,representativeId:asociacion.representanteId,associationId:asociacion.id,channelId:asociacion.canalId,interactionId:interaction.id })
         .catch(error => console.error('No se pudo registrar la alianza en el seguimiento:', error))
@@ -292,19 +303,19 @@ export default {
 
     /* ------------------- editar ------------------- */
     if (sub === 'editar') {
-      const nombreOpt = interaction.options.getString('nombre', true)
+      const nombreOpt = interaction.options.getString('asociacion', true)
       const asociacion = await findAsociacion(nombreOpt)
       if (!asociacion) return reply(`No se encontró ninguna asociación con \`${nombreOpt}\`.`)
 
-      const nuevoNombreRaw = interaction.options.getString('nuevo-nombre')?.trim()
+      const nuevoNombreRaw = interaction.options.getString('nombre')?.trim()
       const nuevoNombre = nuevoNombreRaw ? capitalizeName(nuevoNombreRaw) : null
-      const nuevoRepresentante = interaction.options.getUser('nuevo-representante')
-      const nuevoEncargado = interaction.options.getUser('nuevo-encargado')
-      const nuevaDuracion = interaction.options.getInteger('nueva-duracion')
-      const nuevoCanal = interaction.options.getChannel('nuevo-canal')
+      const nuevoRepresentante = interaction.options.getUser('representante')
+      const nuevoEncargado = interaction.options.getUser('encargado')
+      const nuevaDuracion = interaction.options.getInteger('dias')
+      const nuevoCanal = interaction.options.getChannel('canal')
 
       if (!nuevoNombre && !nuevoRepresentante && !nuevoEncargado && !nuevaDuracion && !nuevoCanal) {
-        return reply('Indica al menos un campo a editar: `nuevo-nombre`, `nuevo-representante`, `nuevo-encargado`, `nueva-duracion` o `nuevo-canal`.')
+        return reply('Indica al menos un cambio: `nombre`, `representante`, `encargado`, `dias` o `canal`.')
       }
 
       if (nuevoNombre && nuevoNombre.toLowerCase() !== asociacion.servidor.toLowerCase()) {
@@ -367,9 +378,9 @@ export default {
       }) as never)
     }
 
-    /* ------------------- eliminar ------------------- */
-    if (sub === 'eliminar') {
-      const nombreOpt = interaction.options.getString('nombre', true)
+    /* ------------------- quitar ------------------- */
+    if (sub === 'quitar') {
+      const nombreOpt = interaction.options.getString('asociacion', true)
       const asociacion = await findAsociacion(nombreOpt)
       if (!asociacion) return reply(`No se encontró ninguna asociación con \`${nombreOpt}\`.`)
 

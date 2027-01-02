@@ -4,6 +4,7 @@ import { formatCountry, getCountryFlag, isSupportedCountryCode, normalizeCountry
 import { buildClubRoleName } from '../config/verification'
 import { getGuildConfig } from './guild'
 import logger from '../utils/logger'
+import { clubRoleIssue } from './roleSafety'
 
 export interface ResolvedClub {
   tag: string
@@ -97,11 +98,16 @@ export async function ensureClubRole(
   otherClubRoleIds: Array<string | null | undefined> = []
 ): Promise<Role | null> {
   const name = buildClubRoleName(clubName)
+  const { staffRoleIds } = await getGuildConfig()
   const existing = guild.roles.cache.find((role) => role.name === name)
-  if (existing) return existing
+  if (existing) {
+    const issue = clubRoleIssue(existing, guild, staffRoleIds)
+    if (issue) { logger.warn(`Rol de club rechazado: ${issue}`, { roleId: existing.id }); return null }
+    return existing
+  }
 
   try {
-    const role = await guild.roles.create({ name, reason: 'Rol de club de Brawl Stars' })
+    const role = await guild.roles.create({ name, permissions: 0n, reason: 'Rol de club de Brawl Stars' })
 
     const otherPositions = otherClubRoleIds
       .map((id) => (id ? guild.roles.cache.get(id)?.position : undefined))
@@ -269,7 +275,7 @@ async function fetchRankingMap(countryCode: string): Promise<Map<string, number>
 
 /**
  * Resuelve top global + top local por club.
- * El país local sale de la config de cada club (/clubes agregar <tag> <pais>).
+ * El país local sale de la config de cada club (/clubes accion:añadir tag:<tag> pais:<pais>).
  */
 async function resolveClubRanks(clubs: BrawlClubInfo[]): Promise<void> {
   if (clubs.length === 0) return
