@@ -8,7 +8,7 @@ const CALL_CHANNELS = [
   '1163778987122761728'
 ]
 
-const CALL_CHANNEL_MENTIONS = CALL_CHANNELS.map(id => `<#${id}>`).join(', ')
+const CALL_CHANNEL_MENTIONS = CALL_CHANNELS.map(id => `<#${id}>`).join(', ').replace(/, ([^,]+)$/, ' y $1')
 
 /** Texto del aviso. Se muestra una única vez por usuario. */
 export const CALL_NOTICE_TEXT =
